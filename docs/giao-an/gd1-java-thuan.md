@@ -10,7 +10,16 @@ Mỗi bài theo cùng một nhịp:
 3. **Kiểm**: chạy test. Từ Bài 2 trở đi, test đỏ được viết sẵn, anh làm cho xanh.
 4. **Hỏi**: tự trả lời 3-5 câu phỏng vấn, nói thành tiếng.
 
-Mỗi bài giảng chi tiết đều mở đầu bằng phần **Tóm tắt bài**, gồm 2 bảng: **Kiến thức cốt lõi** (ý nào, đọc ở đâu, thực hành ở đâu) và **Output cần có** (nộp gì, kiểm bằng cách nào). Đọc phần tóm tắt trước rồi mới vào bài.
+Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0](gd1/bai-00-java-chay-nhu-the-nao.md):
+
+| Phần | Nội dung |
+|---|---|
+| A. Trước khi học | Điều kiện đầu vào (kiến thức nền, công cụ), output sau bài học (kiến thức, kỹ năng, sản phẩm nộp), bản đồ bài học |
+| B. Lý thuyết | Giải thích đầy đủ từng kiến thức trước khi thực hành, có so sánh với Python/PHP, mỗi mục kết thúc bằng **Tóm lại** |
+| C. Thực hành | Các bước làm cụ thể, kết quả chạy thật, thí nghiệm cố tình làm sai |
+| D. Tự kiểm tra | Checklist output, câu hỏi ôn tập có đáp án, bảng lỗi hay gặp |
+| E. Nộp bài | Commit, cập nhật tiến độ, báo để kiểm tra |
+| Phụ lục | Chuẩn bị môi trường, bảng lệnh tra nhanh, thuật ngữ |
 
 ## Tổng hợp nhanh cả giai đoạn
 
