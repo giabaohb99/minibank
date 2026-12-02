@@ -2,7 +2,38 @@
 
 **Mục tiêu:** hiểu đoạn đường từ file `.java` đến lúc chương trình chạy, tự chạy được Java bằng tay, và biết cấu trúc một project Maven.
 
-**Kết quả cần nộp:** file `core-java/src/main/java/vn/io/baohuynh/minibank/Main.java` do anh tự viết.
+## Tóm tắt bài (đọc trước khi làm)
+
+### Kiến thức cốt lõi
+
+Bài này xoay quanh 10 ý dưới đây. Đọc lướt bảng trước để biết mình sắp học gì, rồi làm đến bước nào thì quay lại đối chiếu ý tương ứng.
+
+| # | Kiến thức | Nói gọn | Đọc ở | Thực hành ở |
+|---|---|---|---|---|
+| 1 | Đường đi của code Java | File `.java` được `javac` biên dịch thành bytecode `.class`, rồi JVM chạy bytecode đó | 1.1 | 2.3, 2.4 |
+| 2 | JDK, JRE, JVM | JVM chạy bytecode. JRE = JVM + thư viện. JDK = JRE + công cụ (`javac`, `javap`) | 1.2 | Bước 1 |
+| 3 | Hàm `main` | `public static void main(String[] args)` là điểm bắt đầu. Phải `static` vì lúc khởi động chưa có object nào | 1.3, Giải thích 1 | 3.8 |
+| 4 | Lỗi biên dịch và lỗi lúc chạy | `javac` chặn lỗi cú pháp, lỗi kiểu. Có lỗi phải chạy mới lộ ra | Tổng kết Bước 3 | Bước 3 |
+| 5 | Package và thư mục | `package a.b.c` phải nằm trong thư mục `a/b/c`. Gọi class bằng tên đầy đủ `a.b.c.Main` | 1.4 | 4.2, 4.5 |
+| 6 | Classpath | Danh sách thư mục JVM dùng để tìm class. Thiếu thì gặp `ClassNotFoundException` | 1.5, Giải thích 2 | 4.5 |
+| 7 | Bytecode và constructor mặc định | `javap -c` xem được bytecode. `javac` tự thêm constructor khi mình không viết | 2.5, Giải thích 3 | 2.5 |
+| 8 | Maven | Cấu trúc `src/main/java`, `pom.xml`. `mvnw compile` đặt file `.class` vào `target/classes` | 1.6 | 4.4 |
+| 9 | Debug | Breakpoint, xem VARIABLES và CALL STACK, thay cho việc thêm `println` khắp nơi | Bước 5, mục 5.2 | Bước 5, mục 5.2 |
+| 10 | Quy trình Git | `git status` → `git diff` → commit → push. Đọc lại thay đổi trước khi commit | Giải thích 4 | Bước 5, mục 5.3 |
+
+### Output cần có
+
+Bài chỉ tính là xong khi đủ các output dưới đây.
+
+| # | Output | Kiểm bằng cách nào |
+|---|---|---|
+| 1 | `Hello.java` và `Hello.class` trong thư mục nháp, ví dụ `D:\giabao\tmp` | `java Hello` in ra `Xin chao` |
+| 2 | Đã làm đủ 8 thí nghiệm của Bước 3 | Nói được lỗi nào báo lúc biên dịch, lỗi nào báo lúc chạy |
+| 3 | `core-java/src/main/java/vn/io/baohuynh/minibank/Main.java` do anh tự viết | `java -cp target/classes vn.io.baohuynh.minibank.Main` in đúng từng ký tự 2 dòng: `MiniBank khởi động` và `Java version: 21.0.13.1`. Phiên bản lấy từ JVM, không gõ cứng |
+| 4 | Đã debug `Main` một lần | Dừng được ở breakpoint, chỉ ra `args` trong VARIABLES |
+| 5 | Commit đã lên GitHub | Thấy `Main.java` trên https://github.com/giabaohb99/minibank |
+| 6 | Cập nhật [tiến độ](../../tien-do.md) | Bài 0 có dấu `[x]`, nhật ký có thêm một dòng |
+| 7 | Trả lời 6 câu ở Phần 4 | Tự nói thành tiếng bằng lời của mình, không mở đáp án |
 
 ---
 
@@ -326,7 +357,7 @@ public class Hello {
   - `invokevirtual`: gọi `println`.
   - `return`: kết thúc.
 - JVM chạy đúng các lệnh này. Bytecode như nhau trên mọi hệ điều hành.
-- Giải thích kỹ về constructor mặc định: xem mục 5.3.
+- Giải thích kỹ về constructor mặc định: xem Giải thích 3 ở Phần 5.
 
 #### 2.6. Cách chạy nhanh (biết để dùng sau)
 Từ Java 11 có thể chạy thẳng file nguồn mà không cần `javac`, giống Python:
@@ -439,7 +470,7 @@ Caused by: java.lang.NoClassDefFoundError: hello (wrong name: Hello)
 Error: Main method is not static in class Hello, please define the main method as:
    public static void main(String[] args)
 ```
-**Lúc nào:** **chạy**. Đây là thí nghiệm quan trọng nhất của bài: code đúng cú pháp nên `javac` cho qua, nhưng JVM không chạy được. **Bài học:** JVM gọi `main` mà không tạo đối tượng `new Hello()`, vì vậy `main` phải là `static`. Giải thích kỹ: xem mục 5.1.
+**Lúc nào:** **chạy**. Đây là thí nghiệm quan trọng nhất của bài: code đúng cú pháp nên `javac` cho qua, nhưng JVM không chạy được. **Bài học:** JVM gọi `main` mà không tạo đối tượng `new Hello()`, vì vậy `main` phải là `static`. Giải thích kỹ: xem Giải thích 1 ở Phần 5.
 
 > Ghi chú: từ Java 25, `main` không cần `static` nữa (tính năng "instance main methods"). Nhưng Java 21 vẫn bắt buộc, và câu hỏi phỏng vấn "vì sao `main` phải static" vẫn được hỏi rất nhiều.
 
@@ -550,7 +581,7 @@ Java version: 21.0.13.1
    Error: Could not find or load main class vn.io.baohuynh.minibank.Main
    Caused by: java.lang.ClassNotFoundException: vn.io.baohuynh.minibank.Main
    ```
-   JVM chỉ tìm class trong thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`. `-cp` (classpath) dùng để chỉ cho JVM biết chỗ tìm. Giải thích kỹ: xem mục 5.2.
+   JVM chỉ tìm class trong thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`. `-cp` (classpath) dùng để chỉ cho JVM biết chỗ tìm. Giải thích kỹ: xem Giải thích 2 ở Phần 5.
 
 2. Chỉ gõ tên ngắn:
    ```powershell
@@ -651,7 +682,7 @@ Mở https://github.com/giabaohb99/minibank để kiểm tra `Main.java` đã l�
 6. `javac` tự thêm một constructor mặc định không có tham số khi class không khai báo constructor nào. Constructor này gọi constructor của `Object`, class cha của mọi class trong Java.
 </details>
 
-Đáp án ở trên chỉ là bản rút gọn. Câu 3, 5, 6 có giải thích chi tiết ở Phần 5 ngay dưới đây.
+Đáp án ở trên chỉ là bản rút gọn. Câu 3, 5, 6 có giải thích chi tiết ở Phần 5 ngay dưới đây (Giải thích 1, 2, 3).
 
 ---
 
@@ -661,7 +692,7 @@ Phần này viết thêm sau buổi kiểm tra ngày 02/12/2026. Cả 3 câu h�
 
 > **Cách học phần này:** đừng đọc thẳng câu trả lời. Chạy thí nghiệm trước, đoán kết quả, rồi mới đọc phần giải thích để đối chiếu. Mỗi thí nghiệm mất khoảng 2 phút. Làm trong thư mục nháp `D:\giabao\tmp`, nơi đã có `Hello.java` từ Bước 2.
 
-### 5.1. Bỏ `static` khỏi `main` thì lỗi lúc nào? Vì sao `main` phải là `static`?
+### Giải thích 1: Bỏ `static` khỏi `main` thì lỗi lúc nào? Vì sao `main` phải là `static`?
 
 **Thí nghiệm (giống 3.8):**
 1. Mở `Hello.java` và xóa chữ `static`, để còn `public void main(String[] args)`. Lưu file.
@@ -710,7 +741,7 @@ class Hello {
 
 > Từ Java 25, `main` được phép không có `static`. Khi đó JVM tự tạo object rồi mới gọi `main`. Dự án này dùng Java 21 nên vẫn bắt buộc có `static`, còn trong phỏng vấn thì câu "vì sao main phải static" vẫn được hỏi rất nhiều.
 
-### 5.2. Thiếu `-cp target/classes` thì lỗi gì? Vì sao?
+### Giải thích 2: Thiếu `-cp target/classes` thì lỗi gì? Vì sao?
 
 **Thí nghiệm (giống mục 4.5):** mở terminal trong VS Code, đứng ở `D:\giabao\minibank\core-java`, chạy:
 ```powershell
@@ -742,7 +773,7 @@ Sau đó mở File Explorer, tìm xem file `Main.class` thật sự nằm ở đ
 
 **Ý rút ra:** gặp `ClassNotFoundException` hoặc `NoClassDefFoundError` thì kiểm tra classpath trước tiên. Trong dự án thật, lỗi này xuất hiện khi file jar thiếu thư viện hoặc Docker image đóng gói sai. Đây là câu phỏng vấn hay gặp.
 
-### 5.3. `public Hello();` trong kết quả `javap` từ đâu ra?
+### Giải thích 3: `public Hello();` trong kết quả `javap` từ đâu ra?
 
 **Thí nghiệm (giống 2.5):**
 ```powershell
@@ -777,7 +808,7 @@ Trong file `.java` chỉ có một hàm `main`, nhưng kết quả `javap` có *
 
 **Ý rút ra:** file `.class` không phải bản dịch y nguyên file `.java`, vì `javac` có thêm code vào. Bài 2 sẽ gặp lại điều này: khi viết `Account(String id)`, constructor mặc định biến mất, và lệnh `new Account()` sẽ báo lỗi biên dịch.
 
-### 5.4. Bài học từ lần nộp bài đầu tiên
+### Giải thích 4: Bài học từ lần nộp bài đầu tiên
 
 Những lỗi dưới đây xảy ra thật ở lần nộp Bài 0. Đây không phải lỗi Java, mà là thói quen làm việc. Người review ở công ty sẽ để ý những chỗ này.
 
@@ -810,6 +841,6 @@ git push
 ---
 
 ## Nộp bài
-1. Chạy `git diff`, đọc lại mọi thay đổi (mục 5.4), rồi commit và đẩy `Main.java` (Bước 5.3).
+1. Chạy `git diff`, đọc lại mọi thay đổi (Giải thích 4 ở Phần 5), rồi commit và đẩy `Main.java` (Bước 5.3).
 2. Đánh dấu `[x]` cho Bài 0 trong [tiến độ](../../tien-do.md), thêm một dòng vào nhật ký, rồi commit tiếp.
 3. Báo em để em xem code và hỏi thêm 2-3 câu như một buổi kiểm tra nhỏ.

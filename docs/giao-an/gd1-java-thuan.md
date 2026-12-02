@@ -10,6 +10,22 @@ Mỗi bài theo cùng một nhịp:
 3. **Kiểm**: chạy test. Từ Bài 2 trở đi, test đỏ được viết sẵn, anh làm cho xanh.
 4. **Hỏi**: tự trả lời 3-5 câu phỏng vấn, nói thành tiếng.
 
+Mỗi bài giảng chi tiết đều mở đầu bằng phần **Tóm tắt bài**, gồm 2 bảng: **Kiến thức cốt lõi** (ý nào, đọc ở đâu, thực hành ở đâu) và **Output cần có** (nộp gì, kiểm bằng cách nào). Đọc phần tóm tắt trước rồi mới vào bài.
+
+## Tổng hợp nhanh cả giai đoạn
+
+| Bài | Cốt lõi phải nắm | Output cần có |
+|---|---|---|
+| [0](gd1/bai-00-java-chay-nhu-the-nao.md) | `.java` → `javac` → bytecode → JVM. Hàm `main`, package, classpath, Maven | `Main.java` in đúng 2 dòng, đã lên GitHub |
+| 1 | Kiểu nguyên thủy và kiểu tham chiếu. **Tiền dùng `BigDecimal`, không dùng `double`** | Chương trình tính lãi 12 tháng theo 2 cách. Bản `BigDecimal` đúng đến từng đồng |
+| 2 | Class, object, đóng gói, constructor. Test đầu tiên với JUnit 5 | `Customer`, `Account` có `deposit()`/`withdraw()`. `AccountTest` xanh |
+| 3 | Heap/Stack, tham chiếu, String bất biến, `==` khác `equals`, `equals`/`hashCode` | `record AccountNumber`. Test 2 số tài khoản giống nhau thì `equals` nhau |
+| 4 | Checked và unchecked exception, tự định nghĩa exception, không nuốt lỗi | `InsufficientBalanceException`, `AccountLockedException`. Test ném đúng exception |
+| 5 | `List`/`Map`/`Set`, generics, lambda, Stream, `Optional` | Kho tài khoản bằng `Map`, sao kê bằng `List`. Test lọc theo tháng và tính tổng đúng |
+| 6 | Interface, abstract class, kế thừa, đa hình. Đủ 4 tính chất OOP | `AccountRepository`, `TransferService` ghi bút toán kép. Test tổng Nợ = tổng Có |
+| 7 | Thread, race condition, `synchronized`, deadlock, `volatile`, `Atomic*` | **Test checkpoint GĐ1:** 1.000 lệnh chuyển song song, tổng tiền không đổi, không deadlock |
+| 8 | Stack, Queue, Linked list, so với lớp có sẵn của Java | Hàng đợi lệnh chuyển FIFO, test giữ đúng thứ tự. Ôn lại câu hỏi Bài 0–7 |
+
 ---
 
 ## Bài 0: Java chạy như thế nào ([bài giảng chi tiết](gd1/bai-00-java-chay-nhu-the-nao.md))
