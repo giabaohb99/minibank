@@ -26,7 +26,7 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
 | Bài | Cốt lõi phải nắm | Output cần có |
 |---|---|---|
 | [0](gd1/bai-00-java-chay-nhu-the-nao.md) | `.java` → `javac` → bytecode → JVM. Hàm `main`, package, classpath, Maven | `Main.java` in đúng 2 dòng, đã lên GitHub |
-| 1 | Kiểu nguyên thủy và kiểu tham chiếu. **Tiền dùng `BigDecimal`, không dùng `double`** | Chương trình tính lãi 12 tháng theo 2 cách. Bản `BigDecimal` đúng đến từng đồng |
+| [1](gd1/bai-01-bien-kieu-du-lieu-va-tien.md) | Kiểu nguyên thủy và kiểu tham chiếu. **Tiền dùng `BigDecimal`, không dùng `double`**. Làm tròn, autoboxing | `InterestDemo`: lãi 5 sổ tính bằng `double` và `BigDecimal` (thấy lệch đồng), lãi nhập gốc 12 tháng bằng `BigDecimal` |
 | 2 | Class, object, đóng gói, constructor. Test đầu tiên với JUnit 5 | `Customer`, `Account` có `deposit()`/`withdraw()`. `AccountTest` xanh |
 | 3 | Heap/Stack, tham chiếu, String bất biến, `==` khác `equals`, `equals`/`hashCode` | `record AccountNumber`. Test 2 số tài khoản giống nhau thì `equals` nhau |
 | 4 | Checked và unchecked exception, tự định nghĩa exception, không nuốt lỗi | `InsufficientBalanceException`, `AccountLockedException`. Test ném đúng exception |
@@ -51,13 +51,13 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
   - JDK khác JRE và JVM thế nào?
   - Vì sao người ta nói Java "viết một lần, chạy mọi nơi"?
 
-## Bài 1: Biến, kiểu dữ liệu và tiền
+## Bài 1: Biến, kiểu dữ liệu và tiền ([bài giảng chi tiết](gd1/bai-01-bien-kieu-du-lieu-va-tien.md))
 - **Hiểu:**
   - Kiểu nguyên thủy (`int`, `long`, `double`, `boolean`) khác kiểu tham chiếu (`String`, đối tượng).
   - Java bắt khai báo kiểu, khác với Python.
-  - `0.1 + 0.2 != 0.3`, nên **tiền phải dùng `BigDecimal`**.
-- **Làm:** tính lãi tiết kiệm 12 tháng, một lần bằng `double`, một lần bằng `BigDecimal`, rồi so sánh kết quả.
-- **Kiểm:** kết quả dùng `BigDecimal` đúng đến từng đồng.
+  - `0.1 + 0.2 != 0.3`, nên **tiền phải dùng `BigDecimal`**. Làm tròn (`RoundingMode`), autoboxing.
+- **Làm:** thí nghiệm bằng `jshell`, rồi viết `InterestDemo`: tính lãi 0,45%/tháng cho 5 sổ bằng `double` và `BigDecimal` để thấy lệch đồng, sau đó tính lãi nhập gốc 12 tháng bằng `BigDecimal`.
+- **Kiểm:** `InterestDemo` in đúng từng ký tự kết quả trong bài giảng.
 - **Hỏi:**
   - Vì sao không dùng `double` cho tiền?
   - `int` khác `Integer` thế nào?
