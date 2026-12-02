@@ -15,5 +15,6 @@ Thư mục này là toàn bộ tài liệu học của dự án, đọc theo th�
 
 - Tài liệu học viết bằng tiếng Việt. README ở thư mục gốc viết bằng tiếng Anh để đưa vào portfolio.
 - Mỗi bài học có nhịp: **Hiểu, Làm, Kiểm, Hỏi**.
+- Mỗi việc trong bài đều ghi rõ **làm gì** và **cách làm từng bước**, có lệnh chạy được ngay. Phần Claude làm sẵn (cài đặt, dựng khung) cũng phải ghi lại cách làm, để tự làm lại được trên máy khác.
 - Mỗi quyết định thiết kế quan trọng có một ADR.
 - Không bao giờ commit khóa, mật khẩu, file `.env`.

@@ -6,6 +6,116 @@
 
 ---
 
+## Phần 0: Chuẩn bị môi trường
+
+> Trên máy anh, phần này em đã làm sẵn ngày 02/12/2026. Dưới đây ghi lại **từng bước đã làm** để anh hiểu và tự làm lại được trên máy khác, hoặc trên máy công ty.
+
+### 0.1. Cài JDK 21
+
+**Làm gì:** cài bộ công cụ phát triển Java (JDK). Em chọn bản **Eclipse Temurin**: miễn phí, mã nguồn mở, được dùng nhiều nhất. Bản JDK của Oracle có điều khoản giấy phép phức tạp hơn.
+
+**Cách làm:**
+1. Mở PowerShell, tìm gói JDK 21 trên winget (trình quản lý phần mềm có sẵn trong Windows 10/11):
+   ```powershell
+   winget search --id EclipseAdoptium.Temurin.21.JDK
+   ```
+2. Cài đặt. `-e` là tìm đúng tên gói, `--silent` là cài không hiện cửa sổ:
+   ```powershell
+   winget install --id EclipseAdoptium.Temurin.21.JDK -e --silent --accept-package-agreements --accept-source-agreements
+   ```
+   winget tải file `.msi` từ GitHub của Adoptium, kiểm tra mã băm (hash) của file rồi mới cài. JDK được cài vào `C:\Program Files\Eclipse Adoptium\jdk-21...`.
+3. Bộ cài tự đặt 2 biến môi trường:
+   - `JAVA_HOME` trỏ tới thư mục JDK. Maven, IntelliJ và nhiều công cụ khác đọc biến này để biết JDK nằm ở đâu.
+   - `PATH` được thêm `...\bin`, nhờ vậy gõ `java` hay `javac` ở thư mục nào cũng chạy được.
+4. **Mở terminal mới** rồi kiểm tra. Terminal đang mở từ trước sẽ không thấy biến môi trường mới.
+   ```powershell
+   java -version
+   ```
+   ```powershell
+   echo $env:JAVA_HOME
+   ```
+
+**Nếu không có winget:** tải file `.msi` ở trang adoptium.net, chọn **JDK 21 - Windows x64**. Khi cài, nhớ tích ô "Set JAVA_HOME variable".
+
+### 0.2. Dựng khung project Maven `core-java/`
+
+**Làm gì:** tạo một project Maven chuẩn để viết code và test trong suốt GĐ1. Có 4 thành phần:
+
+| Thành phần | Vai trò |
+|---|---|
+| `pom.xml` | Khai báo project: Java 21, thư viện JUnit 5, plugin biên dịch và chạy test |
+| `mvnw`, `mvnw.cmd` | Maven wrapper: script tự tải đúng phiên bản Maven về khi chạy lần đầu |
+| `.mvn/wrapper/maven-wrapper.properties` | Ghi rõ dùng Maven phiên bản nào (3.9.16) |
+| `src/main/java/...`, `src/test/java/...` | Thư mục code chính và code test, theo đúng quy ước của Maven |
+
+**Vì sao dùng wrapper:** ai clone repo về cũng chạy cùng một phiên bản Maven, không cần cài gì thêm. Bên Python, việc này giống như ghim cứng phiên bản pip/poetry cho cả nhóm.
+
+**Cách làm:**
+1. Tạo thư mục project và thư mục theo package. Package `vn.io.baohuynh.minibank` tương ứng với thư mục `vn/io/baohuynh/minibank`:
+   ```powershell
+   mkdir core-java\src\main\java\vn\io\baohuynh\minibank, core-java\src\test\java\vn\io\baohuynh\minibank, core-java\.mvn\wrapper
+   ```
+2. Tải bộ script wrapper chính thức từ **Maven Central**, kho thư viện chính thức của Java, rồi đối chiếu mã SHA-1 để chắc file không bị sửa:
+   ```powershell
+   curl.exe -LO https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper-distribution/3.3.4/maven-wrapper-distribution-3.3.4-only-script.zip
+   ```
+   ```powershell
+   curl.exe -s https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper-distribution/3.3.4/maven-wrapper-distribution-3.3.4-only-script.zip.sha1
+   ```
+   ```powershell
+   Get-FileHash maven-wrapper-distribution-3.3.4-only-script.zip -Algorithm SHA1
+   ```
+   Hai mã phải giống nhau. Mã lúc em làm là `640f7c39ee902b630ada7e77086a6ddb9fceae56`.
+3. Giải nén, rồi chép `mvnw` và `mvnw.cmd` vào `core-java/`.
+4. Tạo file `core-java/.mvn/wrapper/maven-wrapper.properties` với nội dung:
+   ```properties
+   wrapperVersion=3.3.4
+   distributionType=only-script
+   distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.16/apache-maven-3.9.16-bin.zip
+   ```
+5. Viết `pom.xml`. Mở file [`core-java/pom.xml`](../../../core-java/pom.xml) ra xem, trong đó có chú thích tiếng Việt cho từng phần. Có 3 ý chính:
+   - `<maven.compiler.release>21</maven.compiler.release>`: biên dịch cho Java 21.
+   - Thư viện `junit-jupiter` với `<scope>test</scope>`: chỉ dùng khi chạy test, không đóng gói vào sản phẩm.
+   - Hai plugin `maven-compiler-plugin` (biên dịch) và `maven-surefire-plugin` (chạy test), có ghim phiên bản cụ thể.
+6. Chạy thử. Lần đầu wrapper sẽ tải Maven về thư mục `%USERPROFILE%\.m2\wrapper`:
+   ```powershell
+   cd core-java
+   ```
+   ```powershell
+   .\mvnw.cmd -v
+   ```
+   ```powershell
+   .\mvnw.cmd test
+   ```
+   Kết quả `BUILD SUCCESS` là khung đã đúng.
+
+**Cách nhanh hơn ngoài thực tế:** IntelliJ (New Project → Maven), hoặc trang start.spring.io (từ GĐ2), sẽ tạo khung này chỉ bằng vài cú bấm. Ở đây làm tay một lần để hiểu từng file sinh ra để làm gì.
+
+### 0.3. Chọn phần mềm để code (IDE)
+
+| | IntelliJ IDEA Community | VS Code + Extension Pack for Java |
+|---|---|---|
+| Giá | Miễn phí | Miễn phí |
+| Mức hỗ trợ Java | Tốt nhất: gợi ý code, refactor, debug, Maven, chạy test đều sẵn | Đủ dùng, nhẹ, nhưng refactor và debug yếu hơn |
+| Công ty Java dùng | Gần như tất cả | Ít |
+| Phù hợp khi | Học nghiêm túc, đi phỏng vấn (vòng live coding thường dùng IntelliJ) | Muốn giữ một editor quen thuộc, máy yếu |
+
+**Em khuyên dùng IntelliJ** cho Java. VS Code giữ cho Python/PHP và đọc tài liệu.
+
+**Cài IntelliJ IDEA Community:**
+```powershell
+winget install --id JetBrains.IntelliJIDEA.Community -e
+```
+Mở IntelliJ, chọn **Open**, trỏ tới thư mục `core-java`. Đợi góc dưới bên phải chạy xong "Indexing" và "Maven import". Vào **File → Project Structure → SDK** kiểm tra đã chọn JDK 21.
+
+**Nếu muốn dùng VS Code:**
+```powershell
+code --install-extension vscjava.vscode-java-pack
+```
+Gói này gồm Language Support for Java (Red Hat), Debugger, Test Runner, Maven và Project Manager. Mở thư mục `core-java`, đợi thanh trạng thái báo "Java: Ready". Trên hàm `main` sẽ hiện chữ **Run | Debug** để bấm chạy.
+
+---
+
 ## Phần 1: Hiểu
 
 ### 1.1. Python chạy khác Java chạy thế nào
@@ -142,14 +252,13 @@ java -cp target/classes vn.io.baohuynh.minibank.Main
 
 Dùng Git Bash thì thay bằng `./mvnw compile`.
 
-### Bước 4: Cài IntelliJ và chạy lại bằng IDE
-1. Cài IntelliJ IDEA Community:
-   ```powershell
-   winget install --id JetBrains.IntelliJIDEA.Community -e
-   ```
-2. Mở thư mục `core-java/` bằng **File → Open**. IntelliJ sẽ tự nhận ra đây là project Maven.
-3. Mở `Main.java`, bấm nút ▶ cạnh hàm `main`.
-4. So sánh: IntelliJ làm đúng những việc anh vừa tự làm ở Bước 3, chỉ là tự động.
+### Bước 4: Chạy lại bằng IDE
+1. Cài và mở IDE theo mục 0.3 (IntelliJ hoặc VS Code).
+2. Mở `Main.java`:
+   - IntelliJ: bấm nút ▶ màu xanh cạnh hàm `main`.
+   - VS Code: bấm chữ **Run** phía trên hàm `main`.
+3. Đặt một breakpoint (bấm vào lề trái cạnh số dòng) ở dòng `println`, rồi chạy bằng **Debug**. Chương trình sẽ dừng ở dòng đó. Debugger chính là công cụ mạnh nhất để học Java, dùng nó thay vì in log khắp nơi.
+4. So sánh: IDE làm đúng những việc anh vừa tự làm ở Bước 3 (biên dịch ra `target/classes`, rồi chạy `java -cp ...`), chỉ là tự động.
 
 ---
 
