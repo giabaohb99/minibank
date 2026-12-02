@@ -12,7 +12,7 @@ Mỗi bài theo cùng một nhịp:
 
 ---
 
-## Bài 0: Java chạy như thế nào
+## Bài 0: Java chạy như thế nào ([bài giảng chi tiết](gd1/bai-00-java-chay-nhu-the-nao.md))
 - **Hiểu:**
   - JDK, JVM, bytecode.
   - Vì sao Java phải biên dịch (`javac`) trước khi chạy, khác với Python chạy thẳng.

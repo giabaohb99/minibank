@@ -59,7 +59,7 @@ minibank/
 │   ├── giao-an/                     Lesson plans per stage
 │   ├── adr/                         Architecture Decision Records
 │   └── phong-van/                   Mock interview records
-└── core-java/           Stage 1: plain Java (created in lesson 0)
+└── core-java/           Stage 1: plain Java, Maven project (run with ./mvnw)
 ```
 
 Later stages will add `app/` (Spring Boot), `services/` (microservices) and `infra/` (Docker Compose, Kubernetes).

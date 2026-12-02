@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  GĐ1: Java thuần. Không có Spring, không có database.
+  pom.xml là "bản khai" của project Maven: tên project, phiên bản Java,
+  thư viện cần dùng (dependencies) và các công cụ build (plugins).
+  Tương đương requirements.txt (Python) hoặc composer.json (PHP), nhưng làm nhiều việc hơn.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Tọa độ của project: nhóm + tên + phiên bản -->
+    <groupId>vn.io.baohuynh</groupId>
+    <artifactId>minibank-core-java</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <name>MiniBank - Stage 1 (plain Java)</name>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <junit.version>5.14.5</junit.version>
+    </properties>
+
+    <dependencies>
+        <!-- JUnit 5: chỉ dùng khi chạy test (scope test), không đóng gói vào sản phẩm -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.16.0</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.6.1</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
