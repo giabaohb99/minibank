@@ -30,4 +30,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 |---|---|
 | 02/12/2026 | Chốt mục tiêu, mô tả bài toán, giáo án GĐ1. Tạo repo. |
 | 02/12/2026 | Cài JDK 21, dựng khung Maven `core-java/`, soạn bài giảng Bài 0. |
-| 02/12/2026 | viết bài Hello word , và học cách viết Hàm trong java thông qua `Main.Java` |
+| 02/12/2026 | viết bài Hello World, và học cách viết Hàm trong java thông qua `Main.Java` |
