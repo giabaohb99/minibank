@@ -326,6 +326,7 @@ public class Hello {
   - `invokevirtual`: gọi `println`.
   - `return`: kết thúc.
 - JVM chạy đúng các lệnh này. Bytecode như nhau trên mọi hệ điều hành.
+- Giải thích kỹ về constructor mặc định: xem mục 5.3.
 
 #### 2.6. Cách chạy nhanh (biết để dùng sau)
 Từ Java 11 có thể chạy thẳng file nguồn mà không cần `javac`, giống Python:
@@ -438,7 +439,7 @@ Caused by: java.lang.NoClassDefFoundError: hello (wrong name: Hello)
 Error: Main method is not static in class Hello, please define the main method as:
    public static void main(String[] args)
 ```
-**Lúc nào:** **chạy**. Đây là thí nghiệm quan trọng nhất của bài: code đúng cú pháp nên `javac` cho qua, nhưng JVM không chạy được. **Bài học:** JVM gọi `main` mà không tạo đối tượng `new Hello()`, vì vậy `main` phải là `static`.
+**Lúc nào:** **chạy**. Đây là thí nghiệm quan trọng nhất của bài: code đúng cú pháp nên `javac` cho qua, nhưng JVM không chạy được. **Bài học:** JVM gọi `main` mà không tạo đối tượng `new Hello()`, vì vậy `main` phải là `static`. Giải thích kỹ: xem mục 5.1.
 
 > Ghi chú: từ Java 25, `main` không cần `static` nữa (tính năng "instance main methods"). Nhưng Java 21 vẫn bắt buộc, và câu hỏi phỏng vấn "vì sao `main` phải static" vẫn được hỏi rất nhiều.
 
@@ -549,7 +550,7 @@ Java version: 21.0.13.1
    Error: Could not find or load main class vn.io.baohuynh.minibank.Main
    Caused by: java.lang.ClassNotFoundException: vn.io.baohuynh.minibank.Main
    ```
-   JVM chỉ tìm class trong thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`. `-cp` (classpath) dùng để chỉ cho JVM biết chỗ tìm.
+   JVM chỉ tìm class trong thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`. `-cp` (classpath) dùng để chỉ cho JVM biết chỗ tìm. Giải thích kỹ: xem mục 5.2.
 
 2. Chỉ gõ tên ngắn:
    ```powershell
@@ -610,7 +611,7 @@ Mở https://github.com/giabaohb99/minibank để kiểm tra `Main.java` đã l�
 - [ ] `java -version` và `javac -version` đều báo 21.
 - [ ] Tự chạy được `Hello` bằng `javac` rồi `java`, đã xem và đọc hiểu bytecode bằng `javap -c`.
 - [ ] Đã làm đủ 8 thí nghiệm ở Bước 3, nói được lỗi nào xảy ra lúc biên dịch, lỗi nào xảy ra lúc chạy.
-- [ ] `Main` in đúng 2 dòng, phiên bản Java lấy từ JVM chứ không gõ cứng.
+- [ ] `Main` in đúng 2 dòng, khớp đề từng ký tự, phiên bản Java lấy từ JVM chứ không gõ cứng.
 - [ ] Chạy được `Main` bằng 2 cách: terminal (`mvnw` + `java -cp`) và nút Run của VS Code.
 - [ ] Đã debug được: dừng ở breakpoint, xem VARIABLES và CALL STACK.
 - [ ] `Main.java` đã lên GitHub.
@@ -650,9 +651,165 @@ Mở https://github.com/giabaohb99/minibank để kiểm tra `Main.java` đã l�
 6. `javac` tự thêm một constructor mặc định không có tham số khi class không khai báo constructor nào. Constructor này gọi constructor của `Object`, class cha của mọi class trong Java.
 </details>
 
+Đáp án ở trên chỉ là bản rút gọn. Câu 3, 5, 6 có giải thích chi tiết ở Phần 5 ngay dưới đây.
+
+---
+
+## Phần 5: Giải thích chi tiết (tổng hợp sau buổi kiểm tra Bài 0)
+
+Phần này viết thêm sau buổi kiểm tra ngày 02/12/2026. Cả 3 câu hỏi dưới đây đều đã có thí nghiệm ở Phần 2, nhưng lúc kiểm tra lại là 3 câu khó trả lời nhất. Mỗi câu gồm 4 phần: thí nghiệm để tự kiểm chứng, câu trả lời, giải thích vì sao, so sánh với Python/PHP. Cuối mỗi câu có một ý rút ra để dùng cho các bài sau.
+
+> **Cách học phần này:** đừng đọc thẳng câu trả lời. Chạy thí nghiệm trước, đoán kết quả, rồi mới đọc phần giải thích để đối chiếu. Mỗi thí nghiệm mất khoảng 2 phút. Làm trong thư mục nháp `D:\giabao\tmp`, nơi đã có `Hello.java` từ Bước 2.
+
+### 5.1. Bỏ `static` khỏi `main` thì lỗi lúc nào? Vì sao `main` phải là `static`?
+
+**Thí nghiệm (giống 3.8):**
+1. Mở `Hello.java` và xóa chữ `static`, để còn `public void main(String[] args)`. Lưu file.
+2. Biên dịch:
+   ```powershell
+   javac Hello.java
+   ```
+   Không báo lỗi gì, và vẫn tạo ra `Hello.class`.
+3. Chạy:
+   ```powershell
+   java Hello
+   ```
+   ```
+   Error: Main method is not static in class Hello, please define the main method as:
+      public static void main(String[] args)
+   ```
+4. Thêm lại chữ `static` rồi lưu file.
+
+**Trả lời:** lỗi xảy ra **lúc chạy**, không phải lúc biên dịch.
+
+**Vì sao `javac` vẫn cho qua:** `javac` chỉ kiểm tra cú pháp và kiểu dữ liệu. Với nó, `public void main(String[] args)` là một hàm bình thường và đúng cú pháp. `javac` không quan tâm hàm này có được dùng làm điểm bắt đầu chương trình hay không.
+
+**Vì sao JVM không chạy được:**
+- `java Hello` bắt đầu bằng việc JVM nạp class `Hello` vào bộ nhớ. Lúc đó **chưa có object `Hello` nào** được tạo.
+- Hàm `static` thuộc về **class**. JVM gọi thẳng `Hello.main(args)` được, không cần object.
+- Hàm không có `static` thuộc về **object**, phải gọi kiểu `obj.main(args)`. Chưa có `obj` thì JVM không biết gọi vào đâu.
+
+**So với Python và PHP:**
+```python
+class Hello:
+    def main(self): ...      # cần object: Hello().main()
+    @staticmethod
+    def run(): ...           # gọi thẳng: Hello.run()
+```
+```php
+class Hello {
+    public function main() {}          // cần object: (new Hello())->main()
+    public static function run() {}    // gọi thẳng: Hello::run()
+}
+```
+`static` trong Java giống `@staticmethod` trong Python và `static function` trong PHP.
+
+**Còn `public` thì sao:** JVM gọi `main` từ bên ngoài class `Hello`. Nếu `main` không `public`, JVM không được phép gọi.
+
+**Ý rút ra:** code biên dịch được chưa chắc đã chạy đúng. Có những lỗi phải đến lúc chạy mới lộ ra. Vì vậy từ Bài 2 mình luôn viết test, thay vì chỉ nhìn thấy biên dịch xanh là yên tâm.
+
+> Từ Java 25, `main` được phép không có `static`. Khi đó JVM tự tạo object rồi mới gọi `main`. Dự án này dùng Java 21 nên vẫn bắt buộc có `static`, còn trong phỏng vấn thì câu "vì sao main phải static" vẫn được hỏi rất nhiều.
+
+### 5.2. Thiếu `-cp target/classes` thì lỗi gì? Vì sao?
+
+**Thí nghiệm (giống mục 4.5):** mở terminal trong VS Code, đứng ở `D:\giabao\minibank\core-java`, chạy:
+```powershell
+java vn.io.baohuynh.minibank.Main
+```
+```
+Error: Could not find or load main class vn.io.baohuynh.minibank.Main
+Caused by: java.lang.ClassNotFoundException: vn.io.baohuynh.minibank.Main
+```
+Sau đó mở File Explorer, tìm xem file `Main.class` thật sự nằm ở đâu.
+
+**Trả lời:** lỗi `ClassNotFoundException`, nghĩa là JVM **không tìm thấy file `.class`**.
+
+**Vì sao:**
+- **Classpath** (`-cp`) là danh sách thư mục và file `.jar` mà JVM sẽ tìm class trong đó.
+- Nếu không truyền `-cp`, JVM chỉ tìm trong **thư mục hiện tại** (`.`).
+- Tên đầy đủ `vn.io.baohuynh.minibank.Main` được đổi thành đường dẫn `vn\io\baohuynh\minibank\Main.class`, tính **từ gốc classpath**.
+
+Đặt hai trường hợp cạnh nhau, đứng ở `core-java`:
+
+| Lệnh | Đường dẫn JVM tìm | Có file không |
+|---|---|---|
+| `java vn.io.baohuynh.minibank.Main` | `core-java\vn\io\baohuynh\minibank\Main.class` | Không |
+| `java -cp target/classes vn.io.baohuynh.minibank.Main` | `core-java\target\classes\vn\io\baohuynh\minibank\Main.class` | Có, Maven đặt ở đây |
+
+**Vì sao bài Hello ở Bước 2 không cần `-cp`:** `Hello` không có `package`, và `Hello.class` nằm ngay trong thư mục hiện tại. Classpath mặc định `.` tìm thấy luôn.
+
+**So với Python:** classpath giống `sys.path` / biến môi trường `PYTHONPATH`. Khi import một module không nằm trong `sys.path`, Python báo `ModuleNotFoundError`. Hai lỗi này cùng một bản chất.
+
+**Ý rút ra:** gặp `ClassNotFoundException` hoặc `NoClassDefFoundError` thì kiểm tra classpath trước tiên. Trong dự án thật, lỗi này xuất hiện khi file jar thiếu thư viện hoặc Docker image đóng gói sai. Đây là câu phỏng vấn hay gặp.
+
+### 5.3. `public Hello();` trong kết quả `javap` từ đâu ra?
+
+**Thí nghiệm (giống 2.5):**
+```powershell
+javac Hello.java
+```
+```powershell
+javap -c Hello.class
+```
+Trong file `.java` chỉ có một hàm `main`, nhưng kết quả `javap` có **hai** hàm:
+```
+  public Hello();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+```
+
+**Trả lời:** đó là **constructor mặc định**, do **`javac` tự thêm vào**.
+
+**Vì sao:**
+- Hàm trùng tên class và không có kiểu trả về là **constructor**, hàm chạy khi tạo object bằng `new Hello()`.
+- Muốn tạo được object thì class phải có ít nhất một constructor.
+- Nếu class không khai báo constructor nào, `javac` tự sinh một constructor rỗng, không có tham số.
+- Nếu class **đã khai báo** ít nhất một constructor, `javac` **không sinh** nữa.
+
+**Đọc 3 dòng bytecode:**
+- `aload_0`: nạp `this`, tức object đang được tạo.
+- `invokespecial ... Object."<init>"`: gọi constructor của lớp cha `Object`. Mọi class Java đều ngầm kế thừa `Object`, kể cả khi không viết `extends Object`. `<init>` là tên nội bộ của constructor trong bytecode.
+- `return`: kết thúc.
+
+**So với Python và PHP:** constructor giống `__init__` trong Python và `__construct` trong PHP. Khác biệt: Python không viết `__init__` thì dùng luôn hàm của lớp `object`, còn Java sinh hẳn một hàm thật vào file `.class`.
+
+**Ý rút ra:** file `.class` không phải bản dịch y nguyên file `.java`, vì `javac` có thêm code vào. Bài 2 sẽ gặp lại điều này: khi viết `Account(String id)`, constructor mặc định biến mất, và lệnh `new Account()` sẽ báo lỗi biên dịch.
+
+### 5.4. Bài học từ lần nộp bài đầu tiên
+
+Những lỗi dưới đây xảy ra thật ở lần nộp Bài 0. Đây không phải lỗi Java, mà là thói quen làm việc. Người review ở công ty sẽ để ý những chỗ này.
+
+| Đã xảy ra | Thói quen cần tập |
+|---|---|
+| In `Java version:21.0.13.1`, thiếu dấu cách sau dấu `:` | So kết quả với đề **từng ký tự**. Từ Bài 1, test tự động so chuỗi chính xác, lệch một dấu cách là test đỏ |
+| Ghi chú dài viết cuối dòng code | Ghi chú đặt ở dòng riêng phía trên, viết ngắn, nói **vì sao** chứ không đọc lại code |
+| Quên xóa `.gitkeep` khi thư mục đã có file | `.gitkeep` chỉ để giữ thư mục rỗng trên git. Thư mục có file rồi thì xóa đi |
+| Commit sửa lỗi lỡ xóa mất dòng "Bài 1" trong `tien-do.md` | **Chạy `git diff` trước mỗi lần commit** và đọc từng dòng `-` (bị xóa), `+` (thêm vào) |
+| 3 commit liền nhau cùng một message | Mỗi commit ghi đúng việc nó làm. Sửa nhiều lần thì gom lại rồi mới push |
+
+Quy trình trước khi commit, áp dụng từ bài này về sau:
+```powershell
+git status
+```
+```powershell
+git diff
+```
+Đọc hết các dòng thay đổi. Chỉ khi chắc chắn mọi thay đổi đều đúng ý mới chạy:
+```powershell
+git add -A
+```
+```powershell
+git commit -m "loai(pham-vi): viec da lam"
+```
+```powershell
+git push
+```
+
 ---
 
 ## Nộp bài
-1. Đã commit và đẩy `Main.java` (Bước 5.3).
+1. Chạy `git diff`, đọc lại mọi thay đổi (mục 5.4), rồi commit và đẩy `Main.java` (Bước 5.3).
 2. Đánh dấu `[x]` cho Bài 0 trong [tiến độ](../../tien-do.md), thêm một dòng vào nhật ký, rồi commit tiếp.
 3. Báo em để em xem code và hỏi thêm 2-3 câu như một buổi kiểm tra nhỏ.

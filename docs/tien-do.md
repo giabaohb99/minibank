@@ -14,6 +14,7 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 ## GĐ1. Java thuần ([giáo án](giao-an/gd1-java-thuan.md))
 
 - [x] Bài 0: Java chạy như thế nào ([bài giảng](giao-an/gd1/bai-00-java-chay-nhu-the-nao.md))
+- [ ] Bài 1: Biến, kiểu dữ liệu và tiền
 - [ ] Bài 2: Class, object, đóng gói và test đầu tiên
 - [ ] Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode
 - [ ] Bài 4: Exception
