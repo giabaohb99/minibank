@@ -277,6 +277,7 @@ Dùng Git Bash thì thay bằng `./mvnw compile`.
 | Tiếng Việt in ra bị lỗi ký tự (`kh?i ??ng`) | Chạy `chcp 65001` trong terminal trước. Đây là lỗi bảng mã của console Windows, không phải lỗi Java |
 | `Could not find or load main class` | Sai classpath hoặc sai tên đầy đủ của class. Kiểm tra lại `-cp target/classes` và chữ `package` |
 | `./mvnw: Permission denied` (Git Bash) | Dùng `.\mvnw.cmd` trong PowerShell |
+| VS Code báo không tìm thấy JDK, hoặc terminal trong VS Code không nhận `java` | VS Code đã mở từ trước khi cài JDK nên chưa thấy biến môi trường mới. **Đóng hẳn mọi cửa sổ VS Code rồi mở lại** |
 
 ---
 
