@@ -13,7 +13,7 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 
 ## GĐ1. Java thuần ([giáo án](giao-an/gd1-java-thuan.md))
 
-- [ ] Bài 0: Java chạy như thế nào ([bài giảng](giao-an/gd1/bai-00-java-chay-nhu-the-nao.md)), đang làm
+- [x] Bài 0: Java chạy như thế nào ([bài giảng](giao-an/gd1/bai-00-java-chay-nhu-the-nao.md)), đang làm
 - [ ] Bài 1: Biến, kiểu dữ liệu và tiền
 - [ ] Bài 2: Class, object, đóng gói và test đầu tiên
 - [ ] Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode
@@ -31,3 +31,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 |---|---|
 | 02/12/2026 | Chốt mục tiêu, mô tả bài toán, giáo án GĐ1. Tạo repo. |
 | 02/12/2026 | Cài JDK 21, dựng khung Maven `core-java/`, soạn bài giảng Bài 0. |
+| 02/12/2026 | viết bài Hello word , và học cách viết Hàm trong java thông qua `Main.Java` |
