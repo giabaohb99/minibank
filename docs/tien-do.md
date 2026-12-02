@@ -1,0 +1,32 @@
+# Tiến độ
+
+Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì sang giai đoạn sau.
+
+| Giai đoạn | Trạng thái | Phỏng vấn giả lập |
+|---|---|---|
+| GĐ1. Java thuần | Đang học | Chưa |
+| GĐ2. Spring Boot + Database | Chưa bắt đầu | Chưa |
+| GĐ3. Đồng thời, cache, vận hành | Chưa bắt đầu | Chưa |
+| GĐ4. Hệ thống phân tán | Chưa bắt đầu | Chưa |
+| GĐ5. Bảo mật chuyên sâu | Chưa bắt đầu | Chưa |
+| GĐ6. Hoàn thiện và luyện phỏng vấn | Chưa bắt đầu | Chưa |
+
+## GĐ1. Java thuần ([giáo án](giao-an/gd1-java-thuan.md))
+
+- [ ] Bài 0: Java chạy như thế nào
+- [ ] Bài 1: Biến, kiểu dữ liệu và tiền
+- [ ] Bài 2: Class, object, đóng gói và test đầu tiên
+- [ ] Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode
+- [ ] Bài 4: Exception
+- [ ] Bài 5: Collections, Generics, Stream
+- [ ] Bài 6: Interface, kế thừa, đa hình
+- [ ] Bài 7: Đa luồng, race condition, deadlock
+- [ ] Bài 8: Stack, Queue, Linked list và ôn tập
+- [ ] Checkpoint GĐ1
+- [ ] Phỏng vấn giả lập GĐ1 (cần từ 7/10)
+
+## Nhật ký
+
+| Ngày | Việc đã làm |
+|---|---|
+| 02/12/2026 | Chốt mục tiêu, mô tả bài toán, giáo án GĐ1. Tạo repo. |
