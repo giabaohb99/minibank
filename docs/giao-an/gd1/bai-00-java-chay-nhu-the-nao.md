@@ -102,6 +102,8 @@
 
 **Em khuyên dùng IntelliJ** cho Java. VS Code giữ cho Python/PHP và đọc tài liệu.
 
+**Anh đã chọn VS Code (02/12/2026)**, vì vậy từ đây các bài giảng hướng dẫn theo VS Code.
+
 **Cài IntelliJ IDEA Community:**
 ```powershell
 winget install --id JetBrains.IntelliJIDEA.Community -e
@@ -196,88 +198,435 @@ core-java/
 
 ## Phần 2: Làm
 
-> Tự gõ code, **không copy-paste**. Gõ tay là để tay quen cú pháp.
+> **Quy tắc:** tự gõ code, **không copy-paste**. Gõ tay cho quen cú pháp. Mọi kết quả và thông báo lỗi trong phần này đều được chạy thật trên JDK 21.0.13 ngày 02/12/2026, nên trên máy anh sẽ thấy giống hệt.
 
-### Bước 1: Kiểm tra cài đặt
-Mở **một cửa sổ terminal mới** (cửa sổ cũ chưa nhận biến môi trường mới), rồi chạy:
+Bài này có 5 bước:
 
-```powershell
-java -version
+| Bước | Làm gì | Ở đâu |
+|---|---|---|
+| 1 | Kiểm tra Java đã cài đúng | Terminal |
+| 2 | Chạy Java bằng tay: `javac`, `java`, `javap` | Thư mục nháp |
+| 3 | Cố tình làm sai 8 kiểu, đọc thông báo lỗi | Thư mục nháp |
+| 4 | Viết `Main.java` của MiniBank, chạy bằng Maven | `core-java/` |
+| 5 | Chạy và debug bằng VS Code, rồi commit | VS Code, Git |
+
+---
+
+### Bước 1: Kiểm tra Java
+
+**Làm gì:** chắc chắn máy đã nhận JDK 21 trước khi viết code.
+
+1. **Đóng hẳn mọi cửa sổ VS Code rồi mở lại.** VS Code mở từ trước khi cài JDK sẽ không thấy JDK.
+2. Mở terminal trong VS Code: menu **Terminal → New Terminal**, hoặc phím tắt `` Ctrl+` `` (phím ` nằm dưới phím Esc). Terminal mặc định là PowerShell.
+3. Gõ từng lệnh:
+   ```powershell
+   java -version
+   ```
+   Kết quả đúng (3 dòng, quan trọng là chữ `21`):
+   ```
+   openjdk version "21.0.13.1" 2026-11-17 LTS
+   OpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)
+   OpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)
+   ```
+   ```powershell
+   javac -version
+   ```
+   Kết quả đúng: `javac 21.0.13.1`
+
+**Nếu báo `'java' is not recognized`:** xem bảng "Lỗi hay gặp" ở Phần 3.
+
+---
+
+### Bước 2: Chạy Java bằng tay
+
+**Làm gì:** tự đi hết đoạn đường `.java` → `javac` → `.class` → `java`, không có IDE hay Maven làm hộ.
+
+**Vì sao làm ở thư mục nháp ngoài repo:** `Hello` chỉ là bài thử, không phải code MiniBank. `javac` thả file `.class` ngay cạnh file nguồn, và `Hello` không có `package`, nên để trong `core-java/` sẽ lộn xộn. **Thư mục trống nào cũng được**, ví dụ `D:\giabao\tmp`.
+
+#### 2.1. Tạo thư mục và file
+1. Trong terminal:
+   ```powershell
+   mkdir D:\giabao\tmp -Force
+   ```
+   ```powershell
+   cd D:\giabao\tmp
+   ```
+   ```powershell
+   code .
+   ```
+   Lệnh `code .` mở thư mục hiện tại trong một cửa sổ VS Code mới.
+2. Ở khung **Explorer** bên trái, bấm biểu tượng **New File**, đặt tên là **`Hello.java`**.
+   - **Chữ H viết hoa.** Tên file phải trùng tên class đến từng chữ hoa, chữ thường. Windows không phân biệt hoa thường nên rất dễ bị lừa, nhưng `javac` thì có phân biệt.
+   - Nếu đã lỡ tạo `hello.java`, đổi tên bằng `Rename-Item hello.java Hello.java`.
+
+#### 2.2. Gõ code
+Gõ đúng 5 dòng sau. Ý nghĩa từng chữ xem lại ở mục 1.3.
+```java
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Xin chao");
+    }
+}
 ```
+Lưu file bằng `Ctrl+S`. Trên tab, chấm tròn trắng biến mất nghĩa là đã lưu.
+
+**Chú ý cú pháp, khác Python:**
+- Khối code nằm trong `{ }`, không dựa vào thụt đầu dòng. Thụt dòng chỉ để dễ đọc.
+- Mỗi câu lệnh kết thúc bằng `;`.
+- Chuỗi dùng **nháy kép** `"..."`. Nháy đơn `'a'` chỉ dùng cho **một ký tự** (kiểu `char`).
+
+#### 2.3. Biên dịch
 ```powershell
-javac -version
+javac Hello.java
+```
+- Thành công thì **không in gì cả**. Trong Java, im lặng nghĩa là không có lỗi.
+- Liệt kê lại thư mục:
+  ```powershell
+  dir
+  ```
+  Sẽ thấy thêm file **`Hello.class`**. Đây là bytecode, thứ mà JVM thật sự chạy.
+
+#### 2.4. Chạy
+```powershell
+java Hello
+```
+Kết quả:
+```
+Xin chao
+```
+**Chú ý:** lệnh `java` nhận **tên class**, không nhận tên file. Gõ `java Hello.class` sẽ báo lỗi (xem thí nghiệm 3.6).
+
+#### 2.5. Xem bytecode
+```powershell
+javap -c Hello
+```
+Kết quả:
+```
+Compiled from "Hello.java"
+public class Hello {
+  public Hello();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  public static void main(java.lang.String[]);
+    Code:
+       0: getstatic     #7                  // Field java/lang/System.out:Ljava/io/PrintStream;
+       3: ldc           #13                 // String Xin chao
+       5: invokevirtual #15                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+       8: return
+}
+```
+**Đọc hiểu:**
+- **`public Hello();`**: anh không viết constructor, nhưng `javac` tự thêm một constructor mặc định. Constructor này gọi constructor của `Object`, vì mọi class trong Java đều kế thừa từ `Object`.
+- **Trong `main` có 4 lệnh bytecode, đúng với một dòng `println`:**
+  - `getstatic`: lấy `System.out`.
+  - `ldc`: nạp chuỗi `"Xin chao"`.
+  - `invokevirtual`: gọi `println`.
+  - `return`: kết thúc.
+- JVM chạy đúng các lệnh này. Bytecode như nhau trên mọi hệ điều hành.
+
+#### 2.6. Cách chạy nhanh (biết để dùng sau)
+Từ Java 11 có thể chạy thẳng file nguồn mà không cần `javac`, giống Python:
+```powershell
+java Hello.java
+```
+Lệnh này biên dịch trong bộ nhớ rồi chạy luôn, không sinh file `.class`. Tiện để thử nhanh một đoạn code. Còn project thật thì luôn biên dịch trước, giống Bước 2.3.
+
+---
+
+### Bước 3: Cố tình làm sai, đọc thông báo lỗi
+
+**Làm gì:** gặp trước 8 lỗi người mới hay gặp nhất, để sau này nhìn là biết. Với mỗi lỗi, để ý nó xảy ra **lúc biên dịch** (`javac` báo) hay **lúc chạy** (`java` báo).
+
+**Cách làm mỗi thí nghiệm:**
+1. Sửa đúng một chỗ theo hướng dẫn.
+2. Lưu file.
+3. Chạy lệnh tương ứng.
+4. So kết quả với bài.
+5. **Sửa lại cho đúng**, chạy `javac Hello.java` cho hết lỗi rồi mới sang thí nghiệm sau.
+
+**Cách đọc một lỗi biên dịch:**
+```
+Hello.java:3: error: ';' expected        <- tên file : số dòng : nội dung lỗi
+        System.out.println("Xin chao")    <- dòng bị lỗi
+                                      ^   <- dấu ^ chỉ đúng vị trí lỗi
+1 error                                   <- tổng số lỗi
 ```
 
-Cả hai lệnh phải báo phiên bản `21`.
+#### 3.1. Thiếu dấu `;`
+**Sửa:** xóa dấu `;` cuối dòng `println`. **Chạy:** `javac Hello.java`
+```
+Hello.java:3: error: ';' expected
+        System.out.println("Xin chao")
+                                      ^
+1 error
+```
+**Lúc nào:** biên dịch. **Bài học:** Python không cần `;`, Java thì bắt buộc.
 
-### Bước 2: Chạy Java bằng tay, không dùng IDE
-1. Tạo thư mục nháp `D:\tmp\bai0`. Trong đó tạo file `Hello.java` theo mẫu ở mục 1.3.
-2. Biên dịch, rồi xem trong thư mục vừa sinh ra file gì:
-   ```powershell
-   javac Hello.java
+#### 3.2. Viết thường chữ `System`
+**Sửa:** `System.out` thành `system.out`. **Chạy:** `javac Hello.java`
+```
+Hello.java:3: error: package system does not exist
+        system.out.println("Xin chao");
+              ^
+1 error
+```
+**Lúc nào:** biên dịch. **Bài học:** Java phân biệt chữ hoa, chữ thường. Quy ước: **tên class viết hoa chữ đầu** (`System`, `String`). Package thì viết thường hết, nên `javac` tưởng `system` là một package.
+
+#### 3.3. Gõ sai tên hàm
+**Sửa:** `println` thành `printLn`. **Chạy:** `javac Hello.java`
+```
+Hello.java:3: error: cannot find symbol
+        System.out.printLn("Xin chao");
+                  ^
+  symbol:   method printLn(String)
+  location: variable out of type PrintStream
+1 error
+```
+**Lúc nào:** biên dịch. **Bài học:** `cannot find symbol` là lỗi gặp nhiều nhất, có nghĩa là gõ sai tên hoặc quên `import`. Dòng `location` cho biết `javac` đã đi tìm ở đâu: trong biến `out` có kiểu `PrintStream`.
+
+#### 3.4. Quên đóng nháy kép
+**Sửa:** `"Xin chao");` thành `"Xin chao);`. **Chạy:** `javac Hello.java`
+```
+Hello.java:3: error: unclosed string literal
+        System.out.println("Xin chao);
+                           ^
+1 error
+```
+**Lúc nào:** biên dịch.
+
+#### 3.5. Tên class khác tên file
+**Sửa:** `public class Hello` thành `public class Hello2`, giữ nguyên tên file. **Chạy:** `javac Hello.java`
+```
+Hello.java:1: error: class Hello2 is public, should be declared in a file named Hello2.java
+public class Hello2 {
+       ^
+1 error
+```
+Trường hợp ngược lại: file tên `hello.java` (h thường) nhưng class là `Hello`:
+```
+hello.java:1: error: class Hello is public, should be declared in a file named Hello.java
+public class Hello {
+       ^
+1 error
+```
+**Lúc nào:** biên dịch. **Bài học:** class `public` phải nằm trong file trùng tên đến từng chữ.
+
+#### 3.6. Chạy bằng tên file thay vì tên class
+**Sửa:** không sửa code. **Chạy:** `java Hello.class`
+```
+Error: Could not find or load main class Hello.class
+Caused by: java.lang.ClassNotFoundException: Hello.class
+```
+**Lúc nào:** chạy. **Bài học:** `java` nhận tên class (`Hello`), không nhận tên file.
+
+#### 3.7. Gõ sai hoa thường khi chạy
+**Chạy:** `java hello`
+```
+Error: Could not find or load main class hello
+Caused by: java.lang.NoClassDefFoundError: hello (wrong name: Hello)
+```
+**Lúc nào:** chạy. **Bài học:** trên Windows, JVM vẫn mở được file `Hello.class` vì Windows không phân biệt hoa thường. Nhưng bên trong file ghi tên class là `Hello`, không khớp với `hello` anh gõ, nên báo `wrong name`.
+
+#### 3.8. Bỏ chữ `static` ở `main`
+**Sửa:** `public static void main` thành `public void main`.
+**Chạy:** `javac Hello.java`. **Không có lỗi**, biên dịch thành công.
+**Chạy tiếp:** `java Hello`
+```
+Error: Main method is not static in class Hello, please define the main method as:
+   public static void main(String[] args)
+```
+**Lúc nào:** **chạy**. Đây là thí nghiệm quan trọng nhất của bài: code đúng cú pháp nên `javac` cho qua, nhưng JVM không chạy được. **Bài học:** JVM gọi `main` mà không tạo đối tượng `new Hello()`, vì vậy `main` phải là `static`.
+
+> Ghi chú: từ Java 25, `main` không cần `static` nữa (tính năng "instance main methods"). Nhưng Java 21 vẫn bắt buộc, và câu hỏi phỏng vấn "vì sao `main` phải static" vẫn được hỏi rất nhiều.
+
+#### Tổng kết Bước 3
+
+| # | Lỗi | Biên dịch hay chạy |
+|---|---|---|
+| 3.1 | Thiếu `;` | Biên dịch |
+| 3.2 | `system` viết thường | Biên dịch |
+| 3.3 | `printLn` sai tên | Biên dịch |
+| 3.4 | Thiếu nháy kép | Biên dịch |
+| 3.5 | Tên class khác tên file | Biên dịch |
+| 3.6 | `java Hello.class` | Chạy |
+| 3.7 | `java hello` | Chạy |
+| 3.8 | Thiếu `static` | **Chạy**, dù biên dịch thành công |
+
+**Nhận xét:** 5 trên 8 lỗi bị chặn ngay lúc biên dịch. Với Python, cả 8 lỗi này chỉ lộ ra khi chạy đến đúng dòng đó. Đây là lợi thế lớn nhất của ngôn ngữ có kiểu tĩnh như Java.
+
+---
+
+### Bước 4: Viết `Main.java` của MiniBank
+
+**Làm gì:** viết class đầu tiên của MiniBank trong project Maven `core-java/`, rồi để Maven biên dịch thay cho `javac`.
+
+#### 4.1. Mở project
+1. Trong VS Code: **File → Open Folder…**, chọn `D:\giabao\minibank\core-java`. Phải chọn đúng thư mục `core-java`, vì đây là nơi có `pom.xml`.
+2. Đợi thanh trạng thái dưới cùng. Biểu tượng ngọn lửa hoặc `{ }` sẽ quay một lúc, rồi báo **Java: Ready**. Lần đầu mất khoảng 1-2 phút.
+3. Nếu VS Code hỏi "Do you trust the authors…", chọn **Yes, I trust**.
+
+#### 4.2. Tạo file đúng chỗ
+1. Ở khung Explorer, mở lần lượt `src` → `main` → `java` → `vn` → `io` → `baohuynh` → `minibank`. Nếu VS Code gộp lại thành một dòng `vn/io/baohuynh/minibank` thì cứ bấm vào dòng đó.
+2. Chuột phải vào thư mục `minibank`, chọn **New File…**, đặt tên `Main.java`.
+3. VS Code thường tự điền sẵn khung như sau. Nếu không có thì tự gõ:
+   ```java
+   package vn.io.baohuynh.minibank;
+
+   public class Main {
+
+   }
    ```
-3. Chạy. Chú ý: gõ tên class, **không** có đuôi `.class`:
-   ```powershell
-   java Hello
-   ```
-4. Xem bytecode mà JVM thực sự chạy:
-   ```powershell
-   javap -c Hello
-   ```
-5. **Cố tình làm sai** để quen với các thông báo lỗi:
-   - Xóa một dấu `;` rồi `javac` lại. Lỗi được báo ngay **khi biên dịch**, chương trình chưa chạy.
-   - Đổi tên class thành `Hello2` nhưng giữ tên file là `Hello.java`. Xem `javac` báo lỗi gì.
-   - Bỏ chữ `static` khỏi `main`. Biên dịch được, nhưng chạy thì JVM báo lỗi gì?
+4. **Xóa file `.gitkeep`** trong thư mục này. File đó chỉ để Git giữ thư mục rỗng, giờ thư mục đã có `Main.java` nên không cần nữa.
 
-### Bước 3: Viết class `Main` đầu tiên trong project Maven
-Khung project `core-java/` đã có sẵn. Anh tự tạo file:
+**Dòng `package` phải khớp với đường dẫn thư mục:** `vn/io/baohuynh/minibank/` tương ứng với `vn.io.baohuynh.minibank`. Thử gõ sai thành `package vn.minibank;` xem: VS Code sẽ gạch đỏ và báo `The declared package "vn.minibank" does not match the expected package "vn.io.baohuynh.minibank"`. Còn Maven thì vẫn biên dịch được, nhưng đặt file `.class` vào `target/classes/vn/minibank/`, tức là sai chỗ, và lệnh chạy ở 4.5 sẽ không tìm thấy class. Thử xong thì sửa lại cho đúng.
 
-`core-java/src/main/java/vn/io/baohuynh/minibank/Main.java`
-
-**Yêu cầu:** khi chạy, chương trình in ra 2 dòng:
+#### 4.3. Yêu cầu bài
+Khi chạy, chương trình in ra đúng 2 dòng:
 ```
 MiniBank khởi động
-Java version: 21.x.x
+Java version: 21.0.13.1
 ```
+- Dòng 2 **không được gõ cứng** số `21.0.13.1`. Phải lấy từ JVM đang chạy.
+- **Gợi ý 1:** trong `Main`, viết hàm `main` giống như `Hello`.
+- **Gợi ý 2:** `System.getProperty("java.version")` trả về một `String` chứa phiên bản Java.
+- **Gợi ý 3:** nối chuỗi bằng dấu `+`, giống Python: `"a" + "b"` ra `"ab"`.
+- **Gợi ý 4:** gõ `sysout` rồi bấm `Tab`, VS Code sẽ tự điền `System.out.println();`.
 
-Gợi ý: phiên bản Java lấy bằng `System.getProperty("java.version")`. Nối chuỗi bằng dấu `+`, giống Python.
+<details>
+<summary>Đáp án (chỉ mở khi đã thử quá 15 phút mà vẫn bí)</summary>
 
-Biên dịch (lần đầu sẽ hơi lâu vì phải tải Maven), rồi chạy. Trong PowerShell, đứng ở thư mục `core-java`:
+```java
+package vn.io.baohuynh.minibank;
+
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("MiniBank khởi động");
+        System.out.println("Java version: " + System.getProperty("java.version"));
+    }
+}
+```
+</details>
+
+#### 4.4. Biên dịch bằng Maven
+Mở terminal trong VS Code (`` Ctrl+` ``). Terminal đã đứng sẵn ở thư mục `core-java`. Chạy:
 ```powershell
 .\mvnw.cmd compile
 ```
+- Lần đầu, Maven tải các plugin về nên in khá nhiều dòng `Downloading...`. Đó là bình thường.
+- Hai dòng quan trọng cần tìm:
+  ```
+  [INFO] Compiling 1 source file with javac [debug release 21] to target\classes
+  [INFO] BUILD SUCCESS
+  ```
+- Kiểm tra file `.class` đã được tạo:
+  ```powershell
+  dir target\classes\vn\io\baohuynh\minibank
+  ```
+  Phải thấy `Main.class`.
+
+**So với Bước 2:** Maven làm đúng việc `javac`, nhưng tự tìm tất cả file trong `src/main/java` và đặt kết quả vào `target/classes` theo đúng cây thư mục package.
+
+#### 4.5. Chạy
 ```powershell
 java -cp target/classes vn.io.baohuynh.minibank.Main
 ```
+Kết quả:
+```
+MiniBank khởi động
+Java version: 21.0.13.1
+```
 
-Dùng Git Bash thì thay bằng `./mvnw compile`.
+**Hai lỗi chạy hay gặp, nên thử để biết:**
 
-### Bước 4: Chạy lại bằng IDE
-1. Cài và mở IDE theo mục 0.3 (IntelliJ hoặc VS Code).
-2. Mở `Main.java`:
-   - IntelliJ: bấm nút ▶ màu xanh cạnh hàm `main`.
-   - VS Code: bấm chữ **Run** phía trên hàm `main`.
-3. Đặt một breakpoint (bấm vào lề trái cạnh số dòng) ở dòng `println`, rồi chạy bằng **Debug**. Chương trình sẽ dừng ở dòng đó. Debugger chính là công cụ mạnh nhất để học Java, dùng nó thay vì in log khắp nơi.
-4. So sánh: IDE làm đúng những việc anh vừa tự làm ở Bước 3 (biên dịch ra `target/classes`, rồi chạy `java -cp ...`), chỉ là tự động.
+1. Quên `-cp`:
+   ```powershell
+   java vn.io.baohuynh.minibank.Main
+   ```
+   ```
+   Error: Could not find or load main class vn.io.baohuynh.minibank.Main
+   Caused by: java.lang.ClassNotFoundException: vn.io.baohuynh.minibank.Main
+   ```
+   JVM chỉ tìm class trong thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`. `-cp` (classpath) dùng để chỉ cho JVM biết chỗ tìm.
+
+2. Chỉ gõ tên ngắn:
+   ```powershell
+   java -cp target/classes Main
+   ```
+   ```
+   Error: Could not find or load main class Main
+   Caused by: java.lang.ClassNotFoundException: Main
+   ```
+   Class đã có package thì phải gọi bằng **tên đầy đủ** `vn.io.baohuynh.minibank.Main`.
+
+**Nếu tiếng Việt bị lỗi** thành `MiniBank kh?i ??ng`: chạy `chcp 65001` trước, rồi chạy lại. Đây là lỗi bảng mã của console Windows, không phải lỗi code.
+
+---
+
+### Bước 5: Chạy, debug bằng VS Code rồi commit
+
+#### 5.1. Chạy bằng nút bấm
+1. Mở `Main.java`. Phía trên dòng `public static void main` có hai chữ nhỏ **Run | Debug**.
+2. Bấm **Run**. Kết quả hiện ở khung **Terminal** hoặc **Debug Console** phía dưới.
+3. VS Code làm đúng các việc ở Bước 4.4 và 4.5, chỉ là tự động.
+
+#### 5.2. Debug, kỹ năng quan trọng nhất
+1. Rê chuột vào lề trái, cạnh số dòng của dòng `println` thứ hai, bấm vào để hiện **chấm đỏ**. Chấm đỏ là breakpoint.
+2. Bấm **Debug** (phía trên `main`). Chương trình chạy rồi **dừng ở dòng có chấm đỏ**, dòng đó được tô vàng.
+3. Nhìn khung **Run and Debug** bên trái:
+   - **VARIABLES** hiện các biến đang có, ví dụ `args` là một mảng rỗng.
+   - **CALL STACK** hiện thứ tự các hàm đang được gọi, hiện chỉ có `main`. Đây chính là **Stack** sẽ học ở Bài 3.
+4. Bấm `F10` (Step Over) để chạy dòng tiếp theo. Bấm `F5` (Continue) để chạy đến hết.
+
+> Từ bài sau, khi code chạy sai, **đặt breakpoint và nhìn biến** thay vì thêm `println` khắp nơi.
+
+#### 5.3. Commit và đẩy lên GitHub
+Trong terminal, chuyển về thư mục gốc của repo:
+```powershell
+cd D:\giabao\minibank
+```
+Xem đã thay đổi gì:
+```powershell
+git status
+```
+Phải thấy `Main.java` mới, và `.gitkeep` đã bị xóa. **Không** được thấy thư mục `target/`, vì đã bị `.gitignore` chặn.
+```powershell
+git add core-java
+```
+```powershell
+git commit -m "feat(core-java): bai 0 - main class"
+```
+```powershell
+git push
+```
+Mở https://github.com/giabaohb99/minibank để kiểm tra `Main.java` đã lên.
 
 ---
 
 ## Phần 3: Kiểm
 
 - [ ] `java -version` và `javac -version` đều báo 21.
-- [ ] Tự chạy được `Hello` bằng `javac` rồi `java`, và đã xem bytecode bằng `javap -c`.
-- [ ] Đã thấy 3 kiểu lỗi ở Bước 2.5 và hiểu mỗi lỗi xảy ra ở bước biên dịch hay bước chạy.
-- [ ] `Main` trong `core-java` in đúng 2 dòng, chạy được cả bằng terminal lẫn IntelliJ.
+- [ ] Tự chạy được `Hello` bằng `javac` rồi `java`, đã xem và đọc hiểu bytecode bằng `javap -c`.
+- [ ] Đã làm đủ 8 thí nghiệm ở Bước 3, nói được lỗi nào xảy ra lúc biên dịch, lỗi nào xảy ra lúc chạy.
+- [ ] `Main` in đúng 2 dòng, phiên bản Java lấy từ JVM chứ không gõ cứng.
+- [ ] Chạy được `Main` bằng 2 cách: terminal (`mvnw` + `java -cp`) và nút Run của VS Code.
+- [ ] Đã debug được: dừng ở breakpoint, xem VARIABLES và CALL STACK.
+- [ ] `Main.java` đã lên GitHub.
 
 ### Lỗi hay gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
 | `'java' is not recognized` | Mở terminal **mới**. Vẫn lỗi thì đăng xuất Windows rồi đăng nhập lại |
-| Tiếng Việt in ra bị lỗi ký tự (`kh?i ??ng`) | Chạy `chcp 65001` trong terminal trước. Đây là lỗi bảng mã của console Windows, không phải lỗi Java |
-| `Could not find or load main class` | Sai classpath hoặc sai tên đầy đủ của class. Kiểm tra lại `-cp target/classes` và chữ `package` |
+| VS Code báo không tìm thấy JDK, hoặc terminal trong VS Code không nhận `java` | VS Code đã mở từ trước khi cài JDK. **Đóng hẳn mọi cửa sổ VS Code rồi mở lại** |
+| Không thấy chữ **Run \| Debug** trên `main` | Chưa mở đúng thư mục `core-java`, hoặc chưa đợi xong **Java: Ready**. Kiểm tra dòng `package` có khớp thư mục không |
+| VS Code gạch đỏ dòng `package` | Package không khớp đường dẫn thư mục (xem mục 4.2) |
+| Tiếng Việt in ra bị lỗi ký tự (`kh?i ??ng`) | Chạy `chcp 65001` trong terminal trước. Đây là lỗi bảng mã của console Windows |
+| `Could not find or load main class` | Sai classpath hoặc sai tên đầy đủ của class (xem mục 4.5) |
+| `.\mvnw.cmd : The term ... is not recognized` | Terminal không đứng ở thư mục `core-java`. Chạy `cd D:\giabao\minibank\core-java` trước |
 | `./mvnw: Permission denied` (Git Bash) | Dùng `.\mvnw.cmd` trong PowerShell |
-| VS Code báo không tìm thấy JDK, hoặc terminal trong VS Code không nhận `java` | VS Code đã mở từ trước khi cài JDK nên chưa thấy biến môi trường mới. **Đóng hẳn mọi cửa sổ VS Code rồi mở lại** |
 
 ---
 
@@ -286,22 +635,24 @@ Dùng Git Bash thì thay bằng `./mvnw compile`.
 1. JDK, JRE, JVM khác nhau thế nào?
 2. Vì sao Java "viết một lần, chạy mọi nơi"? Nhờ cái gì?
 3. Vì sao `main` phải là `public static`?
-4. Lỗi biên dịch khác lỗi lúc chạy thế nào? Cho ví dụ ở Bước 2.
-5. Classpath là gì?
+4. Lỗi biên dịch khác lỗi lúc chạy thế nào? Cho 2 ví dụ từ Bước 3.
+5. Classpath là gì? Vì sao `java vn.io.baohuynh.minibank.Main` lại báo lỗi nếu thiếu `-cp target/classes`?
+6. Mình không viết constructor cho `Hello`, vậy `public Hello();` trong kết quả `javap` từ đâu ra?
 
 <details>
 <summary>Đáp án gợi ý</summary>
 
-1. JVM chạy bytecode. JRE gồm JVM và thư viện chuẩn, đủ để chạy. JDK gồm JRE và công cụ phát triển như `javac`, đủ để viết và biên dịch.
+1. JVM chạy bytecode. JRE gồm JVM và thư viện chuẩn, đủ để chạy. JDK gồm JRE và công cụ phát triển như `javac`, `javap`, đủ để viết và biên dịch.
 2. Code được biên dịch ra bytecode, không phải mã máy. Mỗi hệ điều hành có JVM riêng để chạy cùng một bytecode đó.
-3. `public` để JVM gọi được từ bên ngoài. `static` để JVM gọi được mà không cần tạo đối tượng trước.
-4. Lỗi biên dịch do `javac` phát hiện trước khi chạy, ví dụ thiếu `;` hay tên class không khớp tên file. Lỗi lúc chạy chỉ xảy ra khi chương trình đã chạy, ví dụ thiếu `static` ở `main`. Java bắt được nhiều lỗi ở bước biên dịch hơn Python.
-5. Danh sách thư mục và file `.jar` mà JVM sẽ tìm class trong đó, truyền vào bằng `-cp`.
+3. `public` để JVM gọi được từ bên ngoài class. `static` để JVM gọi được mà không cần tạo đối tượng trước. Ví dụ ở thí nghiệm 3.8: biên dịch qua nhưng chạy thì lỗi.
+4. Lỗi biên dịch do `javac` phát hiện trước khi chạy, ví dụ thiếu `;` (3.1) hay tên class khác tên file (3.5). Lỗi lúc chạy do JVM phát hiện khi đã chạy, ví dụ thiếu `static` (3.8) hay sai tên class (3.6). Java chặn được nhiều lỗi ở bước biên dịch hơn Python.
+5. Classpath là danh sách thư mục và file `.jar` mà JVM sẽ tìm class trong đó. Mặc định JVM chỉ tìm ở thư mục hiện tại, mà `Main.class` lại nằm trong `target/classes`.
+6. `javac` tự thêm một constructor mặc định không có tham số khi class không khai báo constructor nào. Constructor này gọi constructor của `Object`, class cha của mọi class trong Java.
 </details>
 
 ---
 
 ## Nộp bài
-1. Commit `Main.java`, với message dạng: `feat(core-java): bai 0 - main class`.
-2. Đánh dấu Bài 0 trong [tiến độ](../../tien-do.md).
-3. Báo em để em xem code và hỏi thêm 2-3 câu.
+1. Đã commit và đẩy `Main.java` (Bước 5.3).
+2. Đánh dấu `[x]` cho Bài 0 trong [tiến độ](../../tien-do.md), thêm một dòng vào nhật ký, rồi commit tiếp.
+3. Báo em để em xem code và hỏi thêm 2-3 câu như một buổi kiểm tra nhỏ.

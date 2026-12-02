@@ -18,7 +18,7 @@ Mỗi bài theo cùng một nhịp:
   - Vì sao Java phải biên dịch (`javac`) trước khi chạy, khác với Python chạy thẳng.
   - `public static void main` là gì.
 - **Làm:**
-  - Cài JDK 21 và IntelliJ.
+  - Cài JDK 21 và VS Code Extension Pack for Java.
   - Tự gõ `javac Main.java` rồi `java Main` một lần bằng tay, sau đó mới dùng IDE.
   - Tạo project Maven trong thư mục `core-java/` của repo.
 - **Kiểm:** chương trình in ra "MiniBank khởi động".
