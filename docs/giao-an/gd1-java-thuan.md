@@ -27,7 +27,7 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
 |---|---|---|
 | [0](gd1/bai-00-java-chay-nhu-the-nao.md) | `.java` → `javac` → bytecode → JVM. Hàm `main`, package, classpath, Maven | `Main.java` in đúng 2 dòng, đã lên GitHub |
 | [1](gd1/bai-01-bien-kieu-du-lieu-va-tien.md) | Kiểu nguyên thủy và kiểu tham chiếu. **Tiền dùng `BigDecimal`, không dùng `double`**. Làm tròn, autoboxing | `InterestDemo`: lãi 5 sổ tính bằng `double` và `BigDecimal` (thấy lệch đồng), lãi nhập gốc 12 tháng bằng `BigDecimal` |
-| 2 | Class, object, đóng gói, constructor. Test đầu tiên với JUnit 5 | `Customer`, `Account` có `deposit()`/`withdraw()`. `AccountTest` xanh |
+| [2](gd1/bai-02-class-object-dong-goi-va-test.md) | Class, object, constructor. **Đóng gói: dữ liệu `private`, chỉ đổi qua hàm có kiểm tra**. `final`/`static`. JUnit 5, TDD | `Account` có khóa tài khoản và hạn mức rút 20 triệu/ngày. 33 test xanh |
 | 3 | Heap/Stack, tham chiếu, String bất biến, `==` khác `equals`, `equals`/`hashCode` | `record AccountNumber`. Test 2 số tài khoản giống nhau thì `equals` nhau |
 | 4 | Checked và unchecked exception, tự định nghĩa exception, không nuốt lỗi | `InsufficientBalanceException`, `AccountLockedException`. Test ném đúng exception |
 | 5 | `List`/`Map`/`Set`, generics, lambda, Stream, `Optional` | Kho tài khoản bằng `Map`, sao kê bằng `List`. Test lọc theo tháng và tính tổng đúng |
@@ -63,18 +63,20 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
   - `int` khác `Integer` thế nào?
   - Autoboxing là gì?
 
-## Bài 2: Class, object, đóng gói và test đầu tiên
+## Bài 2: Class, object, đóng gói và test đầu tiên ([bài giảng chi tiết](gd1/bai-02-class-object-dong-goi-va-test.md))
 - **Hiểu:**
-  - Class và object.
-  - Constructor, `private` + getter.
-  - Vì sao không cho sửa `balance` trực tiếp từ bên ngoài (đóng gói).
-  - `this`.
-  - JUnit 5: viết một test.
-- **Làm:** viết `Customer` và `Account` có `deposit()` và `withdraw()`.
-- **Kiểm:** các test `AccountTest` chuyển xanh: nạp tiền âm bị từ chối, rút quá số dư bị từ chối.
+  - Class và object. Constructor chặn object sai ngay từ lúc tạo ra, `this`.
+  - `public`/`protected`/mặc định/`private`.
+  - Đóng gói và bất biến của đối tượng: không có setter, kiểm tra hết rồi mới đổi.
+  - `final`, `static`, nạp chồng hàm.
+  - `IllegalArgumentException` khác `IllegalStateException`.
+  - JUnit 5 (`@Test`, `@BeforeEach`, `assertThrows`), TDD đỏ → xanh → refactor.
+- **Làm:** đọc hiểu code MiniBank, thử phá đóng gói, rồi làm 14 test đỏ chuyển xanh: khóa tài khoản, hạn mức rút 20.000.000 đ/ngày, bỏ `withdraw` cũ và sửa nơi gọi.
+- **Kiểm:** `.\mvnw.cmd test` ra `Tests run: 33, Failures: 0, Errors: 0`. `Main` chạy đúng kịch bản trong bài giảng.
 - **Hỏi:**
-  - Đóng gói là gì? Chỉ ra chỗ đóng gói trong code của anh.
-  - Constructor khác method thế nào?
+  - Đóng gói là gì? Chỉ ra chỗ đóng gói trong `Account`.
+  - Vì sao phải kiểm tra hết rồi mới đổi trạng thái?
+  - Failure khác Error thế nào?
 
 ## Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode
 - **Hiểu:**
