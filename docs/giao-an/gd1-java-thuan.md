@@ -28,7 +28,7 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
 | [0](gd1/bai-00-java-chay-nhu-the-nao.md) | `.java` → `javac` → bytecode → JVM. Hàm `main`, package, classpath, Maven | `Main.java` in đúng 2 dòng, đã lên GitHub |
 | [1](gd1/bai-01-bien-kieu-du-lieu-va-tien.md) | Kiểu nguyên thủy và kiểu tham chiếu. **Tiền dùng `BigDecimal`, không dùng `double`**. Làm tròn, autoboxing | `InterestDemo`: lãi 5 sổ tính bằng `double` và `BigDecimal` (thấy lệch đồng), lãi nhập gốc 12 tháng bằng `BigDecimal` |
 | [2](gd1/bai-02-class-object-dong-goi-va-test.md) | Class, object, constructor. **Đóng gói: dữ liệu `private`, chỉ đổi qua hàm có kiểm tra**. `final`/`static`. JUnit 5, TDD | `Account` có khóa tài khoản và hạn mức rút 20 triệu/ngày. 33 test xanh |
-| 3 | Heap/Stack, tham chiếu, String bất biến, `==` khác `equals`, `equals`/`hashCode` | `record AccountNumber`. Test 2 số tài khoản giống nhau thì `equals` nhau |
+| [3](gd1/bai-03-bo-nho-tham-chieu-string-equals.md) | Heap/Stack, tham chiếu, **Java luôn truyền theo giá trị**, String bất biến, `==` khác `equals`, **`equals` đi cùng `hashCode`**, `record` | `AccountNumber` là `record`, `Account` dùng `AccountNumber`. 50 test xanh |
 | 4 | Checked và unchecked exception, tự định nghĩa exception, không nuốt lỗi | `InsufficientBalanceException`, `AccountLockedException`. Test ném đúng exception |
 | 5 | `List`/`Map`/`Set`, generics, lambda, Stream, `Optional` | Kho tài khoản bằng `Map`, sao kê bằng `List`. Test lọc theo tháng và tính tổng đúng |
 | 6 | Interface, abstract class, kế thừa, đa hình. Đủ 4 tính chất OOP | `AccountRepository`, `TransferService` ghi bút toán kép. Test tổng Nợ = tổng Có |
@@ -78,22 +78,24 @@ Mỗi bài giảng chi tiết viết theo khung giáo trình, mẫu là [Bài 0]
   - Vì sao phải kiểm tra hết rồi mới đổi trạng thái?
   - Failure khác Error thế nào?
 
-## Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode
+## Bài 3: Bộ nhớ, tham chiếu, String, equals/hashCode ([bài giảng chi tiết](gd1/bai-03-bo-nho-tham-chieu-string-equals.md))
 - **Hiểu:**
   - Heap và Stack.
-  - Biến chứa tham chiếu tới đối tượng.
+  - Biến chứa tham chiếu tới đối tượng, bí danh.
   - Java luôn truyền theo giá trị, nhưng với đối tượng thì giá trị đó là tham chiếu.
   - String là bất biến, String pool.
   - `==` khác `equals()`.
-  - `equals`/`hashCode` và `record`.
+  - `equals`/`hashCode` và cách `HashMap` dùng chúng. Đối tượng giá trị khác thực thể.
+  - `record`.
 - **Làm:**
-  - Viết `AccountNumber` thành `record`.
-  - Thử bỏ `equals` đi để xem `HashMap` hoạt động sai thế nào.
-- **Kiểm:** test 2 số tài khoản giống nhau phải `equals` nhau.
+  - Thí nghiệm trong `jshell`: bí danh, truyền tham số, String pool, sửa khóa của `HashMap`.
+  - Viết `AccountNumber` (đúng 9 chữ số, `equals`, `hashCode`, `toString`), thấy `HashMap` hỏng khi thiếu `hashCode`.
+  - Chuyển `AccountNumber` thành `record`, rồi cho `Account` dùng `AccountNumber`.
+- **Kiểm:** `.\mvnw.cmd test` ra `Tests run: 50, Failures: 0, Errors: 0`.
 - **Hỏi:**
   - Heap khác Stack thế nào?
   - Vì sao String bất biến?
-  - Vì sao ghi đè `equals` thì phải ghi đè cả `hashCode`?
+  - Vì sao ghi đè `equals` thì phải ghi đè `hashCode`?
   - Java truyền tham chiếu hay truyền giá trị?
 
 ## Bài 4: Exception
