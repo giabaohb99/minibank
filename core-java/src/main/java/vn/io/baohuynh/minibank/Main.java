@@ -28,7 +28,8 @@ public class Main {
 
     public static void main(String[] args) {
         System.out.println("MiniBank khởi động");
-        // try-with-resources: tự đóng Scanner khi ra khỏi khối, kể cả khi có lỗi. Học kỹ ở Bài 4.
+        // try-with-resources: tự đóng Scanner khi ra khỏi khối, kể cả khi có lỗi. Học
+        // kỹ ở Bài 4.
         try (Scanner scanner = new Scanner(System.in)) {
             new Main(new ConsoleInput(scanner), new InterestCalculator()).run();
         } catch (NoSuchElementException e) {
@@ -45,6 +46,7 @@ public class Main {
             switch (choice) {
                 case "n" -> deposit();
                 case "r" -> withdraw();
+                case "k" -> toggleLock();
                 case "l" -> quoteSaving();
                 case "t" -> {
                     System.out.println("Đã thoát chương trình MiniBank!");
@@ -70,7 +72,7 @@ public class Main {
             account.deposit(amount);
             System.out.println("Nạp thành công: +" + Money.format(amount));
             printAccount();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Lỗi: " + e.getMessage());
         }
     }
@@ -78,10 +80,10 @@ public class Main {
     private void withdraw() {
         BigDecimal amount = input.readVnd("Số tiền rút: ");
         try {
-            account.withdraw(amount);
+            account.withdraw(amount, LocalDate.now());
             System.out.println("Rút thành công: -" + Money.format(amount));
             printAccount();
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Lỗi: " + e.getMessage());
         }
     }
@@ -91,7 +93,8 @@ public class Main {
         System.out.println("--- KỲ HẠN TIẾT KIỆM (trả lãi cuối kỳ) ---");
         SavingTerm[] terms = SavingTerm.values();
         for (int i = 0; i < terms.length; i++) {
-            System.out.println((i + 1) + ". " + terms[i].getMonths() + " tháng - " + terms[i].annualRatePercent() + "/năm");
+            System.out.println(
+                    (i + 1) + ". " + terms[i].getMonths() + " tháng - " + terms[i].annualRatePercent() + "/năm");
         }
         SavingTerm term = readTerm(terms);
         BigDecimal principal = input.readVnd("Số tiền gửi: ");
@@ -120,11 +123,23 @@ public class Main {
         }
     }
 
+    private void toggleLock() {
+        if (account.isLocked()) {
+            account.unlock();
+            System.out.println("Đã mở khóa tài khoản.");
+        } else {
+            account.lock();
+            System.out.println("Đã khóa tài khoản.");
+        }
+        printAccount();
+    }
+
     private void printMenu() {
         System.out.println();
         System.out.println("--- MENU ---");
         System.out.println("n : Nạp tiền");
         System.out.println("r : Rút tiền");
+        System.out.println("k : Khóa / mở khóa tài khoản");
         System.out.println("l : Dự tính lãi tiết kiệm");
         System.out.println("t : Thoát");
     }
@@ -133,6 +148,9 @@ public class Main {
         System.out.println("Tài khoản " + account.getAccountNumber()
                 + " | Chủ: " + account.getOwner().getFullName()
                 + " | Số dư: " + Money.format(account.getBalance()));
+        if (account.isLocked()) {
+            System.out.println("Tài khoản đang bị khóa, không nạp, không rút được.");
+        }
     }
 
     private void printQuote(SavingQuote quote) {

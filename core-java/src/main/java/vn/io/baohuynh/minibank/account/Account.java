@@ -21,6 +21,9 @@ public class Account {
     private final String accountNumber;
     private final Customer owner;
     private BigDecimal balance = BigDecimal.ZERO;
+    private boolean locked;
+    private LocalDate lastWithdrawDate;
+    private BigDecimal withdrawnOnLastDate = BigDecimal.ZERO;
 
     public Account(String accountNumber, Customer owner) {
         if (accountNumber == null || accountNumber.isBlank()) {
@@ -31,36 +34,58 @@ public class Account {
     }
 
     public void deposit(BigDecimal amount) {
+        requireNotLocked();
         BigDecimal validAmount = Money.requirePositiveVnd(amount);
         balance = balance.add(validAmount);
     }
 
-    public void withdraw(BigDecimal amount) {
-        BigDecimal validAmount = Money.requirePositiveVnd(amount);
-        if (validAmount.compareTo(balance) > 0) {
-            throw new IllegalArgumentException("Số dư không đủ: số dư " + Money.format(balance)
-                    + ", muốn rút " + Money.format(validAmount));
-        }
-        balance = balance.subtract(validAmount);
-    }
-
-    // ===== Bài 2: anh tự viết phần thân 4 hàm dưới đây cho các test xanh. =====
-    // Đọc yêu cầu ở docs/giao-an/gd1/bai-02-class-object-dong-goi-va-test.md, mục C.4 và C.5.
-
     public void lock() {
-        throw new UnsupportedOperationException("Bài 2: chưa làm");
+        locked = true;
     }
 
     public void unlock() {
-        throw new UnsupportedOperationException("Bài 2: chưa làm");
+        locked = false;
     }
 
     public boolean isLocked() {
-        throw new UnsupportedOperationException("Bài 2: chưa làm");
+        return locked;
     }
 
+    // hạn mức rút trong ngày
     public void withdraw(BigDecimal amount, LocalDate date) {
-        throw new UnsupportedOperationException("Bài 2: chưa làm");
+        // kiểm tra khóa
+        requireNotLocked();
+
+        BigDecimal validAmount = Money.requirePositiveVnd(amount);
+        Objects.requireNonNull(date, "Chưa có ngày giao dịch");
+        if (validAmount.compareTo(balance) > 0) {
+            throw new IllegalArgumentException("Số dư không đủ: số dư " + Money.format(balance)
+                    + ", muốn rút " + Money.format(validAmount));
+
+        }
+
+        // kiểm tra hạn mức rút trong ngày, nếu rút cùng thì cộng dồn
+        BigDecimal withdrawnToday = date.equals(lastWithdrawDate) ? withdrawnOnLastDate : BigDecimal.ZERO;
+        BigDecimal totalAfterWithdraw = withdrawnToday.add(validAmount);
+
+        if (totalAfterWithdraw.compareTo(DAILY_WITHDRAW_LIMIT) > 0) {
+            throw new IllegalStateException("Vượt hạn mức rút trong ngày: đã rút " + Money.format(withdrawnToday)
+                    + ", muốn rút " + Money.format(validAmount)
+                    + ", hạn mức " + Money.format(DAILY_WITHDRAW_LIMIT));
+        }
+
+        // cập nhật lại lastWithdrawDate, withdrawnOnLastDate, balance
+        lastWithdrawDate = date;
+        withdrawnOnLastDate = totalAfterWithdraw;
+        balance = balance.subtract(validAmount);
+
+    }
+
+    // Kiểm tra tài khoản có bị khóa không. Nếu có thì ném exception.
+    private void requireNotLocked() {
+        if (locked) {
+            throw new IllegalStateException("Tài khoản " + accountNumber + " đang bị khóa");
+        }
     }
 
     public String getAccountNumber() {
