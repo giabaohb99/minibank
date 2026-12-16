@@ -2,6 +2,7 @@ package vn.io.baohuynh.minibank.account;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -11,20 +12,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.io.baohuynh.minibank.support.IntegrationTest;
 
 /**
- * Test tích hợp: dựng cả ứng dụng (controller, service, JPA, Flyway, H2, filter) và gọi API qua MockMvc,
+ * Test tích hợp: dựng cả ứng dụng (controller, service, JPA, Flyway, MySQL, Redis, filter) và gọi API qua MockMvc,
  * không cần mở cổng mạng thật. Rate limit nới rộng để các test không chặn nhau.
  */
-@SpringBootTest(properties = {"minibank.rate-limit.read.capacity=1000", "minibank.rate-limit.write.capacity=1000"})
-@AutoConfigureMockMvc
-@DirtiesContext
-class AccountApiTest {
+@TestPropertySource(properties = {"minibank.rate-limit.read.capacity=1000", "minibank.rate-limit.write.capacity=1000"})
+class AccountApiTest extends IntegrationTest {
 
     @Autowired
     MockMvc mvc;
@@ -141,5 +139,16 @@ class AccountApiTest {
         mvc.perform(get("/actuator/health"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
+    }
+
+    @Test
+    void unknownPathAndWrongMethodKeepTheirOwnStatus() throws Exception {
+        // Lưới an toàn Exception.class không được biến lỗi chuẩn của Spring thành 500.
+        mvc.perform(get("/api/v1/khong-co-duong-nay"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+        mvc.perform(delete("/api/v1/accounts"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.status").value(405));
     }
 }

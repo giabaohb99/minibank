@@ -57,7 +57,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         RateLimitProperties.Policy policy = read ? properties.read() : properties.write();
         String key = (read ? "read:" : "write:") + request.getRemoteAddr();
 
-        TokenBucket.Decision decision = limiter.tryConsume(key, policy);
+        RateLimitDecision decision = limiter.tryConsume(key, policy);
         response.setHeader(LIMIT_HEADER, String.valueOf(policy.capacity()));
         response.setHeader(REMAINING_HEADER, String.valueOf(decision.remaining()));
         if (!decision.allowed()) {

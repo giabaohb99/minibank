@@ -28,7 +28,7 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 ## GĐ2. Spring Boot + MySQL + Redis ([đặc tả](02-dac-ta-api-spring.md))
 
 - [x] Khung `spring-api/`: cấu trúc module, filter mã request, rate limit, xử lý lỗi, 21 test
-- [ ] F0: Hạ tầng MySQL + Redis
+- [x] F0: Hạ tầng MySQL + Redis (Docker Compose, Testcontainers, rate limit Redis, Postman)
 - [ ] F1: Khách hàng (CIF), kèm Bài 4
 - [ ] F2: Tài khoản, kèm Bài 3
 - [ ] F3: Sổ cái + nạp/rút tại quầy, kèm Bài 6
@@ -47,3 +47,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 02/12/2026 | viết bài Hello World, và học cách viết Hàm trong java thông qua `Main.Java` |
 | 04/12/2026 | học viết Class, object , test, biến, kiểu dữ liệu, tiền |
 | 16/12/2026 | Dựng khung `spring-api/` (Spring Boot 4.2). Đổi lộ trình: vào Spring sớm (ADR-0004), dùng MySQL + Redis (ADR-0005), viết đặc tả F0-F8. |
+| 16/12/2026 | Xong F0: MySQL 8.4 + Redis 7.4 bằng Docker, rate limit Redis dùng chung (ADR-0006), 26 test trên DB thật. Viết bộ tài liệu thiết kế (8 file), quy ước (5 file), lộ trình kỹ thuật. |

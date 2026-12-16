@@ -20,7 +20,7 @@ class TokenBucketTest {
         assertThat(bucket.tryConsume().remaining()).isEqualTo(1);
         assertThat(bucket.tryConsume().allowed()).isTrue();
 
-        TokenBucket.Decision blocked = bucket.tryConsume();
+        RateLimitDecision blocked = bucket.tryConsume();
         assertThat(blocked.allowed()).isFalse();
         assertThat(blocked.retryAfterSeconds()).isEqualTo(1);
     }
@@ -50,7 +50,7 @@ class TokenBucketTest {
 
     @Test
     void limiterKeepsSeparateBucketsAndEvictsIdleOnes() {
-        RateLimiter limiter = new RateLimiter(now::get);
+        InMemoryRateLimiter limiter = new InMemoryRateLimiter(now::get);
         RateLimitProperties.Policy policy = new RateLimitProperties.Policy(1, 1);
 
         assertThat(limiter.tryConsume("read:1.1.1.1", policy).allowed()).isTrue();

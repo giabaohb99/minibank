@@ -2,12 +2,15 @@ package vn.io.baohuynh.minibank.shared.web;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -24,6 +27,8 @@ import vn.io.baohuynh.minibank.shared.ratelimit.RateLimitExceededException;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(NotFoundException.class)
     public ProblemDetail notFound(NotFoundException e) {
@@ -69,5 +74,22 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
         problem.setTitle("Không thực hiện được");
         return problem;
+    }
+
+    /**
+     * Lưới an toàn cuối cùng. Lỗi chuẩn của Spring MVC (sai đường dẫn 404, sai method 405, sai Content-Type 415)
+     * đã tự mang sẵn ProblemDetail đúng mã, trả nguyên. Còn lại là lỗi không lường trước: log đủ stack trace
+     * (dòng log có mã request), nhưng chỉ trả thông báo chung, không lộ tên class, câu SQL ra ngoài.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> unexpected(Exception e) {
+        if (e instanceof ErrorResponse known) {
+            return ResponseEntity.status(known.getStatusCode()).headers(known.getHeaders()).body(known.getBody());
+        }
+        log.error("Lỗi không lường trước", e);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
+                "Hệ thống gặp lỗi. Gửi mã X-Request-Id cho bộ phận hỗ trợ để tra cứu.");
+        problem.setTitle("Lỗi hệ thống");
+        return ResponseEntity.internalServerError().body(problem);
     }
 }

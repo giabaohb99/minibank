@@ -82,6 +82,8 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 
 ### F0. Hạ tầng MySQL + Redis
 
+**Trạng thái: xong 16/12/2026.** Kết quả và cách làm lại từng bước: [README của spring-api](../spring-api/README.md#f0-đã-dựng-những-gì-để-tự-làm-lại-được). Khác với kế hoạch: MySQL dùng cổng 3307, Redis 6380 (máy đã có MySQL khác ở 3306); Redis chết thì cho qua ([ADR-0006](adr/0006-rate-limit-redis-fail-open.md)).
+
 **Mục tiêu:** `docker compose up -d` là có MySQL và Redis; app chạy với MySQL thay cho H2; test chạy trên MySQL thật.
 
 **Cách làm:**

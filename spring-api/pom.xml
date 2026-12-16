@@ -41,16 +41,26 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-        <!-- H2: database chạy trong bộ nhớ, khỏi cài gì. GĐ2 sẽ đổi sang PostgreSQL -->
+        <!-- Driver JDBC của MySQL: Java nói chuyện với MySQL qua đây (ADR-0005) -->
         <dependency>
-            <groupId>com.h2database</groupId>
-            <artifactId>h2</artifactId>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <!-- Redis: rate limit dùng chung, sau này thêm idempotency key, OTP, cache -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
         </dependency>
         <!-- Flyway: tạo/sửa bảng bằng file SQL có đánh số (db/migration/V1__...sql). Chạy lúc khởi động -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-flyway</artifactId>
+        </dependency>
+        <!-- Từ Flyway 10, mỗi loại database là một gói riêng. Thiếu gói này Flyway báo "Unsupported Database: MySQL" -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
         </dependency>
         <!-- Actuator: /actuator/health cho load balancer, Docker, K8s kiểm tra app còn sống -->
         <dependency>
@@ -62,11 +72,6 @@
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>3.2.1</version>
-        </dependency>
-        <!-- Trang xem database trên trình duyệt: http://localhost:8080/h2-console -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-h2console</artifactId>
         </dependency>
 
         <!-- Test: JUnit, AssertJ, Mockito, MockMvc. Chỉ dùng khi chạy test -->
@@ -88,6 +93,23 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Testcontainers: test bật MySQL và Redis THẬT trong Docker, không giả lập bằng H2.
+             Test qua trên H2 nhưng hỏng trên MySQL là chuyện thường (khác cú pháp, khác cách khóa). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-mysql</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

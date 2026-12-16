@@ -8,19 +8,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import vn.io.baohuynh.minibank.support.IntegrationTest;
 
 /** Đặt giới hạn rất nhỏ rồi gọi vượt để thấy 429. Đổ thẻ cực chậm để test không phụ thuộc tốc độ máy. */
-@SpringBootTest(properties = {
+@TestPropertySource(properties = {
         "minibank.rate-limit.read.capacity=3", "minibank.rate-limit.read.refill-per-second=0.001",
         "minibank.rate-limit.write.capacity=1", "minibank.rate-limit.write.refill-per-second=0.001"})
-@AutoConfigureMockMvc
-@DirtiesContext
-class RateLimitApiTest {
+class RateLimitApiTest extends IntegrationTest {
 
     @Autowired
     MockMvc mvc;

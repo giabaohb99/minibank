@@ -38,18 +38,18 @@ public final class TokenBucket {
     }
 
     /** Lấy một thẻ. Kết quả cho biết được đi tiếp không, còn mấy thẻ, và nếu bị chặn thì chờ bao lâu. */
-    public synchronized Decision tryConsume() {
+    public synchronized RateLimitDecision tryConsume() {
         long now = clock.getAsLong();
         tokens = Math.min(capacity, tokens + (now - lastRefill) * refillPerNano);
         lastRefill = now;
         lastUsed = now;
         if (tokens >= 1) {
             tokens -= 1;
-            return new Decision(true, (int) Math.floor(tokens), 0);
+            return new RateLimitDecision(true, (int) Math.floor(tokens), 0);
         }
         double nanosUntilOne = (1 - tokens) / refillPerNano;
         long retryAfterSeconds = (long) Math.ceil(nanosUntilOne / NANOS_PER_SECOND);
-        return new Decision(false, 0, Math.max(1, retryAfterSeconds));
+        return new RateLimitDecision(false, 0, Math.max(1, retryAfterSeconds));
     }
 
     public int capacity() {
@@ -58,8 +58,5 @@ public final class TokenBucket {
 
     long lastUsed() {
         return lastUsed;
-    }
-
-    public record Decision(boolean allowed, int remaining, long retryAfterSeconds) {
     }
 }

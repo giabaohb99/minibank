@@ -1,45 +1,21 @@
 package vn.io.baohuynh.minibank.shared.ratelimit;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.LongSupplier;
-
 /**
- * Giữ một TokenBucket cho mỗi (mức, client) trong bộ nhớ.
+ * Hợp đồng của bộ đếm rate limit. Filter chỉ phụ thuộc vào interface này.
  *
- * Giới hạn của cách này: chỉ đúng khi chạy MỘT bản ứng dụng. Chạy 3 bản sau load balancer thì
- * mỗi bản đếm riêng, client được gấp 3. Lúc đó chuyển bộ đếm sang Redis (GĐ3), interface giữ nguyên.
+ * Có 2 bản cài đặt, chọn bằng minibank.rate-limit.store:
+ * - memory: {@link InMemoryRateLimiter}, nhanh, không cần Redis, chỉ đúng với 1 bản app.
+ * - redis:  {@link RedisRateLimiter}, mọi bản app dùng chung một bộ đếm.
+ *
+ * Đổi bản cài đặt không phải sửa filter: đây là lợi ích thực tế của "lập trình theo interface".
  */
-public class RateLimiter {
+public interface RateLimiter {
 
-    private static final long IDLE_NANOS = 10L * 60 * 1_000_000_000L;      // 10 phút không gọi thì bỏ thùng
-    private static final int CLEANUP_EVERY = 1_000;
-
-    private final Map<String, TokenBucket> buckets = new ConcurrentHashMap<>();
-    private final AtomicLong calls = new AtomicLong();
-    private final LongSupplier clock;
-
-    public RateLimiter(LongSupplier clock) {
-        this.clock = clock;
-    }
-
-    public TokenBucket.Decision tryConsume(String key, RateLimitProperties.Policy policy) {
-        if (calls.incrementAndGet() % CLEANUP_EVERY == 0) {
-            evictIdle();
-        }
-        TokenBucket bucket = buckets.computeIfAbsent(key,
-                k -> new TokenBucket(policy.capacity(), policy.refillPerSecond(), clock));
-        return bucket.tryConsume();
-    }
-
-    /** Không dọn thì mỗi IP từng ghé để lại một thùng mãi mãi: bị dò bằng nhiều IP là đầy bộ nhớ. */
-    void evictIdle() {
-        long now = clock.getAsLong();
-        buckets.values().removeIf(b -> now - b.lastUsed() > IDLE_NANOS);
-    }
-
-    int size() {
-        return buckets.size();
-    }
+    /**
+     * Xin một lượt cho client.
+     *
+     * @param key    định danh client và mức, ví dụ "write:203.0.113.7"
+     * @param policy sức chứa và tốc độ hồi lượt của mức đó
+     */
+    RateLimitDecision tryConsume(String key, RateLimitProperties.Policy policy);
 }

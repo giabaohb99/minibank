@@ -1,0 +1,428 @@
+{
+  "info": {
+    "_postman_id": "00000000-0000-0000-6d69-6e6962616e6b",
+    "name": "MiniBank API",
+    "description": "Collection của MiniBank. Import cùng file local.postman_environment.json, chọn environment \"MiniBank local\" rồi chạy từng thư mục theo thứ tự.\nĐặc tả: docs/02-dac-ta-api-spring.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Hệ thống",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/actuator/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "actuator",
+                "health"
+              ]
+            },
+            "description": "Kiểm app, MySQL, Redis còn sống. Load balancer nên kiểm /actuator/health/readiness."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 và UP\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql(\"UP\");",
+                  "});",
+                  "pm.test(\"MySQL và Redis đều UP\", () => {",
+                  "    const c = pm.response.json().components;",
+                  "    pm.expect(c.db.status).to.eql(\"UP\");",
+                  "    pm.expect(c.redis.status).to.eql(\"UP\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mẫu: Tài khoản",
+      "description": "Module mẫu account. Chạy theo thứ tự: request 1 lưu accountNumber cho các request sau.",
+      "item": [
+        {
+          "name": "1. Mở tài khoản",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ownerName\": \"Nguyễn Văn An\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Có Location trỏ tới tài khoản mới\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.test(\"Số tài khoản 9 chữ số, số dư 0\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b.number).to.match(/^\\d{9}$/);",
+                  "    pm.expect(b.balance).to.eql(0);",
+                  "});",
+                  "pm.test(\"Có header rate limit\", () => {",
+                  "    pm.response.to.have.header(\"RateLimit-Limit\");",
+                  "    pm.response.to.have.header(\"RateLimit-Remaining\");",
+                  "});",
+                  "pm.test(\"Có X-Request-Id để tra log\", () => pm.response.to.have.header(\"X-Request-Id\"));",
+                  "pm.collectionVariables.set(\"accountNumber\", pm.response.json().number);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Xem tài khoản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "{{accountNumber}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Đúng tài khoản vừa mở\", () =>",
+                  "    pm.expect(pm.response.json().number).to.eql(pm.collectionVariables.get(\"accountNumber\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Danh sách tài khoản",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Có tài khoản vừa mở\", () => {",
+                  "    const numbers = pm.response.json().map(a => a.number);",
+                  "    pm.expect(numbers).to.include(pm.collectionVariables.get(\"accountNumber\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Nạp tiền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNumber}}/deposits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "{{accountNumber}}",
+                "deposits"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Số dư tăng đúng 500.000\", () => pm.expect(pm.response.json().balance).to.eql(500000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Nạp số âm bị từ chối",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/{{accountNumber}}/deposits",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "{{accountNumber}}",
+                "deposits"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": -1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Lỗi trả dạng ProblemDetail\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "    pm.expect(b).to.have.property(\"title\");",
+                  "});",
+                  "pm.test(\"Chỉ rõ trường amount sai\", () => pm.expect(pm.response.json().errors).to.have.property(\"amount\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Tài khoản không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts",
+                "999999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Lỗi trả dạng ProblemDetail\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "    pm.expect(b).to.have.property(\"title\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. JSON hỏng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"ownerName\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Lỗi trả dạng ProblemDetail\", () => {",
+                  "    const b = pm.response.json();",
+                  "    pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "    pm.expect(b).to.have.property(\"title\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Rate limit",
+      "description": "Chạy bằng Collection Runner với Iterations = 15, không delay. Mức ghi cho 10 lượt dồn, hồi 1 lượt/giây nên khoảng lượt 11-12 trở đi sẽ bị 429.",
+      "item": [
+        {
+          "name": "Spam mở tài khoản",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accounts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accounts"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ownerName\": \"Spam {{$randomInt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 hoặc 429\", () => pm.expect(pm.response.code).to.be.oneOf([201, 429]));",
+                  "if (pm.response.code === 429) {",
+                  "    pm.test(\"429 có Retry-After và ProblemDetail\", () => {",
+                  "        pm.response.to.have.header(\"Retry-After\");",
+                  "        pm.expect(pm.response.json().title).to.eql(\"Gọi quá nhiều\");",
+                  "    });",
+                  "}",
+                  "console.log(pm.response.code, \"còn\", pm.response.headers.get(\"RateLimit-Remaining\"), \"lượt\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "accountNumber",
+      "value": ""
+    }
+  ]
+}

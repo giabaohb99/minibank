@@ -10,7 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * vì lệnh ghi tốn tài nguyên và nguy hiểm hơn khi bị spam (ví dụ dò mã, tạo giao dịch hàng loạt).
  */
 @ConfigurationProperties(prefix = "minibank.rate-limit")
-public record RateLimitProperties(boolean enabled, Policy read, Policy write) {
+public record RateLimitProperties(boolean enabled, Store store, Policy read, Policy write) {
+
+    /** Bộ đếm nằm ở đâu. Xem {@link RateLimiter}. */
+    public enum Store { MEMORY, REDIS }
 
     public record Policy(int capacity, double refillPerSecond) {
     }

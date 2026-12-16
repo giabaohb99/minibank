@@ -1,22 +1,39 @@
-# Cấu hình ứng dụng. Giá trị nào khác nhau theo môi trường (mật khẩu DB, số rate limit)
-# thì ghi đè bằng biến môi trường, ví dụ SPRING_DATASOURCE_PASSWORD, không ghi mật khẩu thật vào đây.
+# Cấu hình ứng dụng. Giá trị khác nhau theo môi trường (mật khẩu DB, cổng, số rate limit)
+# lấy từ biến môi trường hoặc file .env, dạng ${TEN_BIEN:gia-tri-mac-dinh}. Không ghi mật khẩu thật vào đây.
 spring:
   application:
     name: minibank-api
+  config:
+    # Đọc thêm file .env (nếu có) như một file properties: MYSQL_PASSWORD=... thành ${MYSQL_PASSWORD}.
+    # Chạy app từ thư mục spring-api. Trên server thật thì đặt biến môi trường, không dùng file.
+    import: optional:file:.env[.properties]
   datasource:
-    # H2 trong bộ nhớ: khỏi cài database, tắt app là mất dữ liệu. Đổi sang PostgreSQL chỉ cần đổi 3 dòng này.
-    url: jdbc:h2:mem:minibank
-    username: sa
-    password: ""
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3307}/${MYSQL_DATABASE:minibank}
+    username: ${MYSQL_USER:minibank}
+    password: ${MYSQL_PASSWORD:}
+    hikari:
+      # Bể kết nối: tối đa 10 kết nối mở sẵn tới MySQL. Hết kết nối thì request chờ tối đa 3 giây rồi báo lỗi,
+      # không treo mãi. Con số này phải tính cùng max_connections của MySQL khi chạy nhiều bản app.
+      maximum-pool-size: 10
+      connection-timeout: 3000
   jpa:
     hibernate:
       # Bảng do Flyway tạo. Hibernate chỉ KIỂM TRA entity có khớp bảng không, lệch thì không cho khởi động.
       ddl-auto: validate
     # Tắt "giữ kết nối database suốt cả request": bật thì tiện nhưng che lỗi N+1.
     open-in-view: false
-  h2:
-    console:
-      enabled: true
+    properties:
+      hibernate:
+        # Instant ghi xuống cột DATETIME(6) theo giờ UTC, không phụ thuộc múi giờ của máy chạy app.
+        jdbc.time_zone: UTC
+        type.preferred_instant_jdbc_type: TIMESTAMP
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      # Mặc định chờ Redis tới 60 giây. Redis chết mà mỗi request treo 60 giây thì cả app treo theo.
+      timeout: 200ms
+      connect-timeout: 500ms
 
 server:
   port: 8080
@@ -26,10 +43,16 @@ management:
     web:
       exposure:
         include: health
+  endpoint:
+    health:
+      # Hiện trạng thái từng phần (db, redis) nhưng không lộ chi tiết như tên máy, phiên bản.
+      show-components: always
 
 minibank:
   rate-limit:
     enabled: true
+    # redis: mọi bản app dùng chung bộ đếm. memory: đếm trong bộ nhớ, chỉ đúng khi chạy 1 bản.
+    store: redis
     # Đọc: dồn được 60 request, sau đó 10 request/giây.
     read:
       capacity: 60
