@@ -29,7 +29,7 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 
 - [x] Khung `spring-api/`: cấu trúc module, filter mã request, rate limit, xử lý lỗi, 21 test
 - [x] F0: Hạ tầng MySQL + Redis (Docker Compose, Testcontainers, rate limit Redis, Postman)
-- [ ] F1: Khách hàng (CIF), kèm Bài 4
+- [ ] F1: Khách hàng (CIF), kèm Bài 4 ([bài giảng](giao-an/gd2/f1-khach-hang.md)). Mẫu xong; còn bài tập F1.1, F1.2
 - [ ] F2: Tài khoản, kèm Bài 3
 - [ ] F3: Sổ cái + nạp/rút tại quầy, kèm Bài 6
 - [ ] F4: Chuyển tiền nội bộ, kèm Bài 7
@@ -48,3 +48,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 04/12/2026 | học viết Class, object , test, biến, kiểu dữ liệu, tiền |
 | 16/12/2026 | Dựng khung `spring-api/` (Spring Boot 4.2). Đổi lộ trình: vào Spring sớm (ADR-0004), dùng MySQL + Redis (ADR-0005), viết đặc tả F0-F8. |
 | 16/12/2026 | Xong F0: MySQL 8.4 + Redis 7.4 bằng Docker, rate limit Redis dùng chung (ADR-0006), 26 test trên DB thật. Viết bộ tài liệu thiết kế (8 file), quy ước (5 file), lộ trình kỹ thuật. |
+| 16/12/2026 | F1 mẫu: module customer (tạo, xem, tìm không dấu, tra CCCD), chống trùng bằng unique index (test 10 request đồng thời), che CCCD cả response lẫn log. 43 test xanh, 6 test bài tập chờ làm. |

@@ -63,6 +63,12 @@ minibank:
       refill-per-second: 1
 
 logging:
+  level:
+    # Hibernate tự ghi WARN nguyên văn lỗi SQL, ví dụ: Duplicate entry '079301234567' for key 'uk_customers_national_id'.
+    # Câu đó chứa CCCD đầy đủ (T13). Code đã bắt và đổi lỗi này thành 409 có CCCD che, nên tắt dòng log gốc.
+    # Cái giá: lỗi SQL lạ không còn dòng WARN này; lưới an toàn trong GlobalExceptionHandler vẫn log lỗi 500.
+    # Có test canh giữ: CustomerApiTest.duplicateNationalIdIs409AndNeverLogsTheFullNumber.
+    org.hibernate.orm.jdbc.error: off
   pattern:
     # Thêm mã request vào mỗi dòng log, ví dụ: INFO [3f2a...] AccessLogInterceptor : GET /api/v1/accounts -> 200 (4 ms)
     level: "%5p [%X{requestId:-}] "

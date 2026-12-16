@@ -1,6 +1,6 @@
 # MiniBank API (Spring Boot)
 
-REST API của MiniBank trên Spring Boot 4.2, Java 21, MySQL 8.4, Redis 7.4. Hiện có module mẫu `account` (mở tài khoản, xem, nạp tiền) và phần dùng chung: xử lý lỗi, mã request, log truy cập, rate limit đếm bằng Redis.
+REST API của MiniBank trên Spring Boot 4.2, Java 21, MySQL 8.4, Redis 7.4. Hiện có module `customer` (F1: hồ sơ khách hàng), module mẫu `account` (mở tài khoản, xem, nạp tiền) và phần dùng chung: xử lý lỗi, mã request, log truy cập, rate limit đếm bằng Redis.
 
 Tài liệu đi kèm: [đặc tả F0-F8](../docs/02-dac-ta-api-spring.md), [thiết kế hệ thống](../docs/thiet-ke/README.md), [quy ước](../docs/quy-uoc/README.md).
 
@@ -60,6 +60,7 @@ Chia theo **module nghiệp vụ** trước, trong mỗi module mới chia theo 
 src/main/java/vn/io/baohuynh/minibank/
 ├── MinibankApiApplication.java      điểm khởi động, nằm ở package gốc để Spring quét được mọi package con
 │
+├── customer/                        MODULE F1: hồ sơ khách hàng (cùng cấu trúc api/application/domain)
 ├── account/                         MODULE nghiệp vụ: mọi thứ về tài khoản nằm trong đây
 │   ├── api/                         tầng web: nhận HTTP, @Valid, đổi entity <-> DTO
 │   │   ├── AccountController.java

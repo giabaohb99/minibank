@@ -105,12 +105,17 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 
 **Mục tiêu:** giao dịch viên tạo và tra cứu hồ sơ khách hàng.
 
+**Trạng thái: phần mẫu xong 16/12/2026, còn bài tập F1.1 (khóa/mở khóa), F1.2 (đổi SĐT).** Bài giảng: [giao-an/gd2/f1-khach-hang.md](giao-an/gd2/f1-khach-hang.md).
+
 **API:**
 | Method | Đường dẫn | Ai gọi | Kết quả |
 |---|---|---|---|
 | POST | `/api/v1/customers` | TELLER | 201 + Location |
 | GET | `/api/v1/customers/{cifNo}` | TELLER | 200 |
-| GET | `/api/v1/customers?q=&page=&size=` | TELLER | 200, phân trang |
+| GET | `/api/v1/customers?q=&page=&size=` | TELLER | 200, phân trang. `q` là SĐT, mã CIF hoặc phần đầu họ tên (không phân biệt dấu) |
+| POST | `/api/v1/customers/lookup` body `{nationalId}` | TELLER | 200 hoặc 404. Tra theo CCCD bằng body để số CCCD không nằm trên URL |
+| POST | `/api/v1/customers/{cifNo}/lock`, `/unlock` | TELLER | 200, sai trạng thái 409 (bài tập F1.1) |
+| PATCH | `/api/v1/customers/{cifNo}` body `{phone}` | TELLER | 200 (bài tập F1.2) |
 
 **Luật:**
 - CCCD đúng 12 chữ số, không trùng. Trùng → 409.

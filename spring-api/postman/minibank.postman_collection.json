@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "00000000-0000-0000-6d69-6e6962616e6b",
     "name": "MiniBank API",
-    "description": "Collection của MiniBank. Import cùng file local.postman_environment.json, chọn environment \"MiniBank local\" rồi chạy từng thư mục theo thứ tự.\nĐặc tả: docs/02-dac-ta-api-spring.md",
+    "description": "Collection của MiniBank. Import cùng file local.postman_environment.json, chọn environment \"MiniBank local\" rồi chạy từng thư mục theo thứ tự.\nĐặc tả: docs/02-dac-ta-api-spring.md\nLưu ý: mức ghi cho 10 lượt dồn, hồi 1 lượt/giây. Chạy cả collection liền một mạch có thể gặp 429; chạy từng thư mục, hoặc đặt Delay 1000 ms trong Runner.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -362,6 +362,378 @@
       ]
     },
     {
+      "name": "F1 Khách hàng",
+      "description": "Chạy theo thứ tự. Request 1 tự sinh CCCD ngẫu nhiên và lưu cifNo, nationalId, phone cho các request sau.",
+      "item": [
+        {
+          "name": "1. Tạo hồ sơ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Trần Thị Bích Ngọc\",\n  \"nationalId\": \"{{nationalId}}\",\n  \"phone\": \"{{phone}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CCCD và SĐT ngẫu nhiên để chạy lại nhiều lần không bị trùng.",
+                  "const digits = n => Array.from({length: n}, () => Math.floor(Math.random() * 10)).join(\"\");",
+                  "pm.collectionVariables.set(\"nationalId\", \"079\" + digits(9));",
+                  "pm.collectionVariables.set(\"phone\", \"09\" + digits(8));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created, có Location\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.response.to.have.header(\"Location\");",
+                  "});",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Mã CIF 8 chữ số, trạng thái ACTIVE\", () => {",
+                  "    pm.expect(b.cifNo).to.match(/^\\d{8}$/);",
+                  "    pm.expect(b.status).to.eql(\"ACTIVE\");",
+                  "});",
+                  "pm.test(\"CCCD bị che\", () => {",
+                  "    const nid = pm.collectionVariables.get(\"nationalId\");",
+                  "    pm.expect(b.nationalId).to.eql(nid.slice(0, 4) + \"******\" + nid.slice(10));",
+                  "});",
+                  "pm.test(\"Không lộ id nội bộ\", () => pm.expect(b).to.not.have.property(\"id\"));",
+                  "pm.collectionVariables.set(\"cifNo\", b.cifNo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Xem theo mã CIF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/{{cifNo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "{{cifNo}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Đúng khách vừa tạo\", () => pm.expect(pm.response.json().cifNo).to.eql(pm.collectionVariables.get(\"cifNo\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Tìm theo tên không dấu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers?q=tran thi bich&page=0&size=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "tran thi bich"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Bảng dùng collation utf8mb4_0900_ai_ci nên 'tran' khớp 'Trần'."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Gõ không dấu vẫn ra khách có dấu\", () => {",
+                  "    const cifs = pm.response.json().content.map(c => c.cifNo);",
+                  "    pm.expect(cifs).to.include(pm.collectionVariables.get(\"cifNo\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Tìm theo số điện thoại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers?q={{phone}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "{{phone}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Tìm ra khách theo SĐT\", () => {",
+                  "    const cifs = pm.response.json().content.map(c => c.cifNo);",
+                  "    pm.expect(cifs).to.include(pm.collectionVariables.get(\"cifNo\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Tra theo CCCD (body, không đặt trên URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/lookup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "lookup"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nationalId\": \"{{nationalId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK, đúng khách\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().cifNo).to.eql(pm.collectionVariables.get(\"cifNo\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Trùng CCCD",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Người Khác\",\n  \"nationalId\": \"{{nationalId}}\",\n  \"phone\": \"0911111111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"409 Conflict\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"Lỗi trả dạng ProblemDetail\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));",
+                  "pm.test(\"Thông báo chỉ có CCCD đã che\", () => {",
+                  "    pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get(\"nationalId\"));",
+                  "    pm.expect(pm.response.json().detail).to.include(\"******\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Dữ liệu sai",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"\",\n  \"nationalId\": \"07912345678\",\n  \"phone\": \"901234567\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Báo đủ cả 3 trường sai\", () => {",
+                  "    const e = pm.response.json().errors;",
+                  "    pm.expect(e).to.have.keys(\"fullName\", \"nationalId\", \"phone\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Mã CIF không tồn tại",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/99999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "99999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Lỗi trả dạng ProblemDetail\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Rate limit",
       "description": "Chạy bằng Collection Runner với Iterations = 15, không delay. Mức ghi cho 10 lượt dồn, hồi 1 lượt/giây nên khoảng lượt 11-12 trở đi sẽ bị 429.",
       "item": [
@@ -422,6 +794,18 @@
   "variable": [
     {
       "key": "accountNumber",
+      "value": ""
+    },
+    {
+      "key": "cifNo",
+      "value": ""
+    },
+    {
+      "key": "nationalId",
+      "value": ""
+    },
+    {
+      "key": "phone",
       "value": ""
     }
   ]

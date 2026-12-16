@@ -14,6 +14,8 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import vn.io.baohuynh.minibank.shared.error.BusinessRuleException;
+import vn.io.baohuynh.minibank.shared.error.ConflictException;
 import vn.io.baohuynh.minibank.shared.error.NotFoundException;
 import vn.io.baohuynh.minibank.shared.ratelimit.RateLimitExceededException;
 
@@ -34,6 +36,22 @@ public class GlobalExceptionHandler {
     public ProblemDetail notFound(NotFoundException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
         problem.setTitle("Không tìm thấy");
+        return problem;
+    }
+
+    /** Trùng dữ liệu duy nhất, hoặc thao tác không hợp với trạng thái hiện tại. */
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail conflict(ConflictException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        problem.setTitle("Xung đột dữ liệu");
+        return problem;
+    }
+
+    /** Dữ liệu đúng định dạng nhưng vi phạm luật nghiệp vụ. */
+    @ExceptionHandler(BusinessRuleException.class)
+    public ProblemDetail businessRule(BusinessRuleException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+        problem.setTitle("Không thực hiện được");
         return problem;
     }
 
