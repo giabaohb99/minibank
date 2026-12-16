@@ -9,6 +9,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -76,6 +79,29 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /** Cả lỗi ở security filter và lỗi từ controller đều dùng cùng định dạng. */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ProblemDetail> unauthenticated(AuthenticationException e) {
+        String code = e instanceof OAuth2AuthenticationException oauth ? oauth.getError().getErrorCode() : "";
+        HttpStatus status = "invalid_request".equals(code) ? HttpStatus.BAD_REQUEST : HttpStatus.UNAUTHORIZED;
+        String challenge = switch (code) {
+            case "invalid_token" -> "Bearer error=\"invalid_token\"";
+            case "invalid_request" -> "Bearer error=\"invalid_request\"";
+            default -> "Bearer";
+        };
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, "Yêu cầu cần Bearer token hợp lệ.");
+        problem.setTitle("Xác thực không thành công");
+        return ResponseEntity.status(status).header(HttpHeaders.WWW_AUTHENTICATE, challenge).body(problem);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail forbidden(AccessDeniedException e) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN,
+                "Bạn không có quyền thực hiện thao tác này.");
+        problem.setTitle("Không đủ quyền");
+        return problem;
+    }
+
     /** Từ RateLimitFilter. Header Retry-After báo client chờ bao nhiêu giây rồi hãy gọi lại. */
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ProblemDetail> tooManyRequests(RateLimitExceededException e) {
@@ -86,23 +112,16 @@ public class GlobalExceptionHandler {
                 .body(problem);
     }
 
-    /** Luật nghiệp vụ bị vi phạm trong entity (ví dụ số tiền âm lọt qua). */
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ProblemDetail rejected(IllegalArgumentException e) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
-        problem.setTitle("Không thực hiện được");
-        return problem;
-    }
-
     /**
      * Lưới an toàn cuối cùng. Lỗi chuẩn của Spring MVC (sai đường dẫn 404, sai method 405, sai Content-Type 415)
-     * đã tự mang sẵn ProblemDetail đúng mã, trả nguyên. Còn lại là lỗi không lường trước: log đủ stack trace
+     * đã tự mang sẵn ProblemDetail và header. Còn lại là lỗi không lường trước: log đủ stack trace
      * (dòng log có mã request), nhưng chỉ trả thông báo chung, không lộ tên class, câu SQL ra ngoài.
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> unexpected(Exception e) {
-        if (e instanceof ErrorResponse known) {
-            return ResponseEntity.status(known.getStatusCode()).headers(known.getHeaders()).body(known.getBody());
+        if (e instanceof ErrorResponse known && known.getStatusCode().is4xxClientError()) {
+            return ResponseEntity.status(known.getStatusCode()).headers(known.getHeaders())
+                    .body(known.getBody());
         }
         log.error("Lỗi không lường trước", e);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,

@@ -49,6 +49,10 @@ management:
       show-components: always
 
 minibank:
+  security:
+    # F1-F5 chạy local bằng Postman. Bật khi cần kiểm Bearer token.
+    enabled: ${MINIBANK_SECURITY_ENABLED:false}
+    jwt-secret: ${JWT_SECRET:}
   rate-limit:
     enabled: true
     # redis: mọi bản app dùng chung bộ đếm. memory: đếm trong bộ nhớ, chỉ đúng khi chạy 1 bản.
