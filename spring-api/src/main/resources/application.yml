@@ -1,0 +1,45 @@
+# Cấu hình ứng dụng. Giá trị nào khác nhau theo môi trường (mật khẩu DB, số rate limit)
+# thì ghi đè bằng biến môi trường, ví dụ SPRING_DATASOURCE_PASSWORD, không ghi mật khẩu thật vào đây.
+spring:
+  application:
+    name: minibank-api
+  datasource:
+    # H2 trong bộ nhớ: khỏi cài database, tắt app là mất dữ liệu. Đổi sang PostgreSQL chỉ cần đổi 3 dòng này.
+    url: jdbc:h2:mem:minibank
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      # Bảng do Flyway tạo. Hibernate chỉ KIỂM TRA entity có khớp bảng không, lệch thì không cho khởi động.
+      ddl-auto: validate
+    # Tắt "giữ kết nối database suốt cả request": bật thì tiện nhưng che lỗi N+1.
+    open-in-view: false
+  h2:
+    console:
+      enabled: true
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+minibank:
+  rate-limit:
+    enabled: true
+    # Đọc: dồn được 60 request, sau đó 10 request/giây.
+    read:
+      capacity: 60
+      refill-per-second: 10
+    # Ghi: dồn được 10 request, sau đó 1 request/giây.
+    write:
+      capacity: 10
+      refill-per-second: 1
+
+logging:
+  pattern:
+    # Thêm mã request vào mỗi dòng log, ví dụ: INFO [3f2a...] AccessLogInterceptor : GET /api/v1/accounts -> 200 (4 ms)
+    level: "%5p [%X{requestId:-}] "

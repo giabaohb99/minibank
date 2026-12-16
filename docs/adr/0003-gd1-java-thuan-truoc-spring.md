@@ -1,7 +1,7 @@
 # ADR-0003: Học Java thuần trước khi dùng Spring
 
 - Ngày: 02/12/2026
-- Trạng thái: Đã chấp nhận
+- Trạng thái: Đã thay bằng [ADR-0004](0004-vao-spring-som.md)
 
 ## Bối cảnh
 Spring Boot làm hộ rất nhiều thứ qua annotation. Nếu vào thẳng Spring thì làm được API nhưng không hiểu Java bên dưới, trong khi phỏng vấn lại hay hỏi Java core: heap/stack, String pool, `equals`/`hashCode`, đa luồng.

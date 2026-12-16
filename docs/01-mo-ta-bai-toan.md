@@ -64,7 +64,7 @@ Quy tắc: phụ thuộc chỉ đi một chiều. Nếu 2 module phải gọi l�
 ```
 [Client/Swagger] -> [Spring Boot app: customer | account | ledger | transfer | iam]
                           |                 |
-                     [Postgres]          [Redis]
+                      [MySQL]            [Redis]
 ```
 
 **GĐ4-GĐ5, tách service:** chỉ tách những gì có lý do để tách. Lý do được ghi trong ADR.
@@ -104,12 +104,12 @@ Quy tắc: phụ thuộc chỉ đi một chiều. Nếu 2 module phải gọi l�
 
 ## 6. Công nghệ dự kiến
 
-Java 21, Maven wrapper, JUnit 5. Từ GĐ2: Spring Boot 3, Spring Data JPA, Flyway, Postgres (thêm Oracle ở một bài), Testcontainers. Các phần sau: Redis, Kafka, Keycloak, ELK, k6, Docker Compose, K8s (minikube).
+Java 21, Maven wrapper, JUnit 5. Từ GĐ2: Spring Boot 4.2, Spring Data JPA, Flyway, MySQL 8.4 (thêm Oracle ở một bài), Redis 7, Testcontainers ([ADR-0005](adr/0005-mysql-thay-postgres.md)). Các phần sau: Kafka, Keycloak, ELK, k6, Docker Compose, K8s (minikube).
 
 ## 7. Giả định đã chốt
 
 1. Tên dự án `minibank`, repo công khai tại https://github.com/giabaohb99/minibank. Không bao giờ commit khóa hay mật khẩu.
 2. Không làm giao diện. Gọi API bằng Swagger và Postman/Bruno.
-3. Database chính là Postgres. Oracle chỉ làm thêm một bài để biết, vì ngân hàng ở VN dùng Oracle nhiều.
+3. Database chính là MySQL ([ADR-0005](adr/0005-mysql-thay-postgres.md), trước đây là Postgres). Oracle chỉ làm thêm một bài để biết, vì ngân hàng ở VN dùng Oracle nhiều.
 4. Dùng Java 21 và Maven, IDE là IntelliJ IDEA Community.
 5. Tiền chỉ có VND. Ngoại tệ nằm ngoài phạm vi.

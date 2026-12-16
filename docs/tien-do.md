@@ -4,8 +4,8 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 
 | Giai đoạn | Trạng thái | Phỏng vấn giả lập |
 |---|---|---|
-| GĐ1. Java thuần | Đang học | Chưa |
-| GĐ2. Spring Boot + Database | Chưa bắt đầu | Chưa |
+| GĐ1. Java thuần | Đang học, xen kẽ với GĐ2 ([ADR-0004](adr/0004-vao-spring-som.md)) | Chưa |
+| GĐ2. Spring Boot + Database | Đang làm | Chưa |
 | GĐ3. Đồng thời, cache, vận hành | Chưa bắt đầu | Chưa |
 | GĐ4. Hệ thống phân tán | Chưa bắt đầu | Chưa |
 | GĐ5. Bảo mật chuyên sâu | Chưa bắt đầu | Chưa |
@@ -25,6 +25,19 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 - [ ] Checkpoint GĐ1
 - [ ] Phỏng vấn giả lập GĐ1 (cần từ 7/10)
 
+## GĐ2. Spring Boot + MySQL + Redis ([đặc tả](02-dac-ta-api-spring.md))
+
+- [x] Khung `spring-api/`: cấu trúc module, filter mã request, rate limit, xử lý lỗi, 21 test
+- [ ] F0: Hạ tầng MySQL + Redis
+- [ ] F1: Khách hàng (CIF), kèm Bài 4
+- [ ] F2: Tài khoản, kèm Bài 3
+- [ ] F3: Sổ cái + nạp/rút tại quầy, kèm Bài 6
+- [ ] F4: Chuyển tiền nội bộ, kèm Bài 7
+- [ ] F5: Sao kê, kèm Bài 5
+- [ ] F6: Đăng nhập và phân quyền
+- [ ] F7: OTP và duyệt giao dịch lớn
+- [ ] F8: Biểu phí có cache, rate limit theo user
+
 ## Nhật ký
 
 | Ngày | Việc đã làm |
@@ -33,3 +46,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 02/12/2026 | Cài JDK 21, dựng khung Maven `core-java/`, soạn bài giảng Bài 0. |
 | 02/12/2026 | viết bài Hello World, và học cách viết Hàm trong java thông qua `Main.Java` |
 | 04/12/2026 | học viết Class, object , test, biến, kiểu dữ liệu, tiền |
+| 16/12/2026 | Dựng khung `spring-api/` (Spring Boot 4.2). Đổi lộ trình: vào Spring sớm (ADR-0004), dùng MySQL + Redis (ADR-0005), viết đặc tả F0-F8. |
