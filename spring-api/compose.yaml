@@ -1,8 +1,40 @@
-# MySQL + Redis cho máy cá nhân. Chạy:  docker compose up -d   (trong thư mục spring-api)
+# MiniBank API + MySQL + Redis. Chạy: docker compose up -d --build (trong thư mục spring-api).
 # Mật khẩu đọc từ file .env cùng thư mục (không commit). Chép từ .env.example rồi đổi giá trị.
 name: minibank
 
 services:
+  api:
+    build: .
+    develop:
+      watch:
+        - action: rebuild
+          path: ./src/main
+        - action: rebuild
+          path: ./pom.xml
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-minibank}
+      MYSQL_USER: ${MYSQL_USER:-minibank}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Thiếu MYSQL_PASSWORD trong .env}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MINIBANK_SECURITY_ENABLED: ${MINIBANK_SECURITY_ENABLED:-false}
+      JWT_SECRET: ${JWT_SECRET:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8095}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
   mysql:
     image: mysql:8.4                       # bản LTS, hỗ trợ dài hạn
     environment:
