@@ -19,6 +19,7 @@ import vn.io.baohuynh.minibank.customer.domain.CustomerRepository;
 import vn.io.baohuynh.minibank.customer.domain.DuplicateNationalIdException;
 import vn.io.baohuynh.minibank.shared.error.ConstraintViolations;
 import vn.io.baohuynh.minibank.shared.privacy.Masking;
+import vn.io.baohuynh.minibank.shared.validation.PhoneNumber;
 
 /** Ca sử dụng của hồ sơ khách hàng: tạo, xem, tìm. */
 @Service
@@ -26,7 +27,7 @@ public class CustomerService {
 
     static final int MAX_PAGE_SIZE = 100;
     private static final String UNIQUE_NATIONAL_ID = "uk_customers_national_id";
-    private static final Pattern PHONE = Pattern.compile("0\\d{9}");
+    private static final Pattern PHONE = Pattern.compile(PhoneNumber.REGEX);
     private static final Pattern CIF_NO = Pattern.compile("\\d{8}");
     private static final Logger log = LoggerFactory.getLogger(CustomerService.class);
 

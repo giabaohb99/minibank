@@ -1,6 +1,7 @@
 package vn.io.baohuynh.minibank.account.application;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -20,14 +21,16 @@ import vn.io.baohuynh.minibank.account.domain.AccountRepository;
 public class AccountService {
 
     private final AccountRepository accounts;
+    private final Clock clock;
 
-    public AccountService(AccountRepository accounts) {
+    public AccountService(AccountRepository accounts, Clock clock) {
         this.accounts = accounts;
+        this.clock = clock;
     }
 
     @Transactional
     public Account open(String ownerName) {
-        Account account = accounts.save(new Account(ownerName.strip()));
+        Account account = accounts.save(new Account(ownerName.strip(), clock.instant()));
         account.assignNumber();          // đã có id thì mới sinh được số; commit sẽ tự UPDATE
         return account;
     }

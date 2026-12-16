@@ -13,6 +13,7 @@ import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.io.baohuynh.minibank.support.IntegrationTest;
@@ -26,6 +27,9 @@ class AccountApiTest extends IntegrationTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private String open(String ownerName) throws Exception {
         String body = mvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
@@ -44,16 +48,21 @@ class AccountApiTest extends IntegrationTest {
                 .andExpect(jsonPath("$.number").value(matchesPattern("1\\d{8}")))
                 .andExpect(jsonPath("$.ownerName").value("Nguyễn Văn An"))
                 .andExpect(jsonPath("$.balance").value(0.0))
+                .andExpect(jsonPath("$.time_created").value(matchesPattern("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}:\\d{2}")))
+                .andExpect(jsonPath("$.createdAt").doesNotExist())
                 .andExpect(jsonPath("$.id").doesNotExist());           // không lộ id nội bộ
     }
 
     @Test
     void getAccountByNumber() throws Exception {
         String number = open("Trần Thị Bình");
+        // 2026-12-16 18:07:13.048612 UTC sang giờ Việt Nam là ngày hôm sau.
+        jdbc.update("UPDATE accounts SET created_at_epoch_us = ? WHERE number = ?", 1_797_444_433_048_612L, number);
 
         mvc.perform(get("/api/v1/accounts/" + number))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ownerName").value("Trần Thị Bình"));
+                .andExpect(jsonPath("$.ownerName").value("Trần Thị Bình"))
+                .andExpect(jsonPath("$.time_created").value("17/12/2026 01:07:13"));
     }
 
     @Test

@@ -24,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -36,6 +37,9 @@ class CustomerApiTest extends IntegrationTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     // ---------- Tạo hồ sơ ----------
 
@@ -110,6 +114,22 @@ class CustomerApiTest extends IntegrationTest {
     }
 
     // ---------- Xem, tra cứu ----------
+
+    @Test
+    void mapsBothCustomerTimesAcrossVietnamMidnight() throws Exception {
+        String cifNo = cifOf(register("Kiểm tra thời gian", randomNationalId(), "0933333333")
+                .andExpect(jsonPath("$.time_created").isString())
+                .andExpect(jsonPath("$.time_updated").isString()));
+        jdbc.update("UPDATE customers SET created_at_epoch_us = ?, updated_at_epoch_us = ? WHERE cif_no = ?",
+                1_797_437_233_048_612L, 1_797_444_433_048_612L, cifNo);
+
+        mvc.perform(get("/api/v1/customers/{cifNo}", cifNo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.time_created").value("16/12/2026 23:07:13"))
+                .andExpect(jsonPath("$.time_updated").value("17/12/2026 01:07:13"))
+                .andExpect(jsonPath("$.createdAt").doesNotExist())
+                .andExpect(jsonPath("$.updatedAt").doesNotExist());
+    }
 
     @Test
     void getByCifNoAndUnknownCifIs404() throws Exception {

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 /** Test luật nghiệp vụ thuần Java: không dựng Spring, không database, chạy trong vài mili giây. */
@@ -11,12 +12,12 @@ class AccountTest {
 
     @Test
     void newAccountStartsAtZero() {
-        assertThat(new Account("An").getBalance()).isEqualByComparingTo("0");
+        assertThat(new Account("An", Instant.EPOCH).getBalance()).isEqualByComparingTo("0");
     }
 
     @Test
     void depositAddsExactly() {
-        Account account = new Account("An");
+        Account account = new Account("An", Instant.EPOCH);
         account.deposit(new BigDecimal("0.10"));
         account.deposit(new BigDecimal("0.20"));
 
@@ -25,9 +26,9 @@ class AccountTest {
 
     @Test
     void nonPositiveDepositIsRejected() {
-        Account account = new Account("An");
+        Account account = new Account("An", Instant.EPOCH);
 
-        assertThatThrownBy(() -> account.deposit(BigDecimal.ZERO)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> account.deposit(null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> account.deposit(BigDecimal.ZERO)).isInstanceOf(InvalidDepositAmountException.class);
+        assertThatThrownBy(() -> account.deposit(null)).isInstanceOf(InvalidDepositAmountException.class);
     }
 }

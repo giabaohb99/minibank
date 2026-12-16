@@ -1,6 +1,7 @@
 package vn.io.baohuynh.minibank.customer.domain;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,6 +14,7 @@ import java.time.Instant;
 import java.util.Objects;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
+import vn.io.baohuynh.minibank.shared.time.EpochMicrosConverter;
 
 /**
  * Hồ sơ khách hàng (CIF: Customer Information File). Một khách có thể có nhiều tài khoản (F2).
@@ -51,10 +53,12 @@ public class Customer {
     @Column(nullable = false, length = 20)
     private CustomerStatus status;
 
-    @Column(nullable = false, updatable = false)
+    @Convert(converter = EpochMicrosConverter.class)
+    @Column(name = "created_at_epoch_us", nullable = false, updatable = false)
     private Instant createdAt;
 
-    @Column(nullable = false)
+    @Convert(converter = EpochMicrosConverter.class)
+    @Column(name = "updated_at_epoch_us", nullable = false)
     private Instant updatedAt;
 
     /** Khóa lạc quan: 2 giao dịch viên cùng sửa một hồ sơ thì người lưu sau bị báo lỗi, không ghi đè mất. */
