@@ -50,8 +50,8 @@ fee_rules
 
 | Bảng | Cột chính |
 |---|---|
-| `customers` | id, cif_no (unique), full_name, national_id (CCCD, unique), phone, status, created_at |
-| `accounts` | id, number (unique), customer_id, type (CUSTOMER/INTERNAL), balance DECIMAL(19,2), status (ACTIVE/FROZEN/CLOSED), daily_limit, version, created_at |
+| `customers` | id, cif_no (unique), full_name, national_id (CCCD, unique), phone, status, created_at_epoch_us, updated_at_epoch_us |
+| `accounts` | id, number (unique), customer_id, type (CUSTOMER/INTERNAL), balance DECIMAL(19,2), status (ACTIVE/FROZEN/CLOSED), daily_limit, version, created_at_epoch_us |
 | `journal_entries` | id, type (DEPOSIT/WITHDRAW/TRANSFER/FEE), reference, created_by, created_at |
 | `postings` | id, entry_id, account_id, direction (DEBIT/CREDIT), amount, balance_after |
 | `transfers` | id, from_account_id, to_account_id, amount, fee, status (COMPLETED/PENDING_OTP/PENDING_APPROVAL/REJECTED), idempotency_key, maker_id, checker_id, created_at |
@@ -153,7 +153,7 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 
 **Cách làm:**
 1. Sửa `Account` hiện có: bỏ `ownerName`, thêm quan hệ `@ManyToOne` tới `Customer` (để `LAZY`), thêm `status`, `dailyLimit`, `@Version`.
-2. Migration `V3`: thêm cột và khóa ngoại.
+2. Thêm migration mới cho các cột và khóa ngoại của F2.
 3. Thay đổi trạng thái đặt trong entity (`freeze()`, `unfreeze()`), không để service tự gán chuỗi trạng thái.
 4. Bỏ API nạp tiền cũ `POST /accounts/{number}/deposits`; nạp tiền chuyển sang F3 vì phải ghi sổ cái.
 
@@ -305,7 +305,7 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 
 - Đường dẫn có `/api/v1/`, danh từ số nhiều, hành động đặc biệt là danh từ con (`/freeze`, `/approve`).
 - Tiền gửi và trả dạng số có 2 chữ số thập phân (`"amount": 1000000.00`), đơn vị VND.
-- Thời gian là ISO-8601 có múi giờ (`2026-12-16T09:30:00+07:00`).
+- API tài khoản và khách hàng trả `time_created` theo giờ Việt Nam với định dạng `dd/MM/yyyy HH:mm:ss`. Hồ sơ khách hàng còn có `time_updated` cùng định dạng. Các thời điểm khác mặc định dùng ISO-8601 có múi giờ.
 - Lỗi luôn trả dạng ProblemDetail như hiện có:
 
   | Mã | Khi nào |

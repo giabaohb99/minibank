@@ -129,6 +129,27 @@ MiniBank (F6) dùng JWT:
 - **Giới hạn kích thước**: `server.tomcat.max-swallow-size`, `spring.servlet.multipart.max-file-size`, giới hạn độ dài trường bằng `@Size`. Đặt `size` phân trang tối đa.
 - Lỗi trả ProblemDetail, không lộ stack trace hay câu SQL.
 
+### 4.12. F1 – SQL, lỗi hiển thị trên HTML và dữ liệu khách hàng
+
+Theo dõi một lần khóa hồ sơ từ lúc nhận mã CIF đến lúc hiển thị kết quả.
+
+| Điểm kiểm tra | Cách áp dụng |
+|---|---|
+| Truy vấn MySQL | Dùng lại `CustomerService.get(cifNo)` và `findByCifNo(cifNo)`. Với truy vấn tự viết, truyền giá trị bằng tham số. Nếu cho chọn cột sắp xếp, ánh xạ từ danh sách cột cho phép. |
+| Lỗi SQL | Chỉ chuyển lỗi ràng buộc đã nhận diện sang lỗi nghiệp vụ, ví dụ CCCD trùng trả 409. Lỗi DB bất ngờ trả 500 với thông báo chung. Dùng `X-Request-Id` để tra log. Giữ SQL, tên bảng, thông tin kết nối và stack trace bên ngoài phản hồi JSON lẫn trang HTML. |
+| Giao diện HTML sau này | Xem họ tên, mã CIF và cả `detail` trả từ API là dữ liệu do người dùng có thể tác động. Dùng `textContent` cho nội dung văn bản hoặc cơ chế escape của template. Tránh gán trực tiếp vào `innerHTML`. |
+| Quyền và dữ liệu | Chỉ nhận mã CIF từ URL. Entity quyết định trạng thái mới, service cấp giờ từ `Clock`. Trả `CustomerResponse` để che CCCD. Khi làm F6, giới hạn thao tác cho TELLER và kiểm quyền với hồ sơ được chọn. |
+
+**Cách tự kiểm**
+
+- Chạy `CustomerApiTest` để kiểm lỗi trùng CCCD, che dữ liệu và tìm ký tự `%` theo nghĩa đen. Trường hợp `%` kiểm cách xử lý wildcard trong LIKE.
+- Chạy `ApiSecurityTest` để kiểm HTTP 500 và nội dung phản hồi chung khi có lỗi nội bộ giả lập. Khi bổ sung test lỗi DB, dùng lỗi giả trong môi trường test và kiểm cả JSON lẫn log để phát hiện dữ liệu nhạy cảm.
+- Nếu Postman nhận HTML, kiểm URL, cổng và `Content-Type`. Với API MiniBank, gửi `Accept: application/problem+json, application/json`. Nếu có proxy, kiểm tra tầng nào đã tạo trang lỗi.
+
+**Giới hạn hiện tại.** MiniBank chỉ có API. JWT tắt mặc định trong Compose local. Bộ xử lý lỗi bất ngờ vẫn ghi stack trace vào log máy chủ, nên cần rà lại nội dung log khi thêm exception SQL mới. Việc đổi tên key JSON chỉ định hình dữ liệu trả về. Quyền truy cập được kiểm tra riêng.
+
+Tham khảo OWASP về [truy vấn tham số hóa](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html), [hiển thị dữ liệu trên HTML](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) và [xử lý lỗi](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html).
+
 ## 5. Cách làm từng bước
 
 ### Đã có từ khung và F0

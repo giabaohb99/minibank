@@ -20,7 +20,7 @@ Không có middleware thì mỗi controller phải tự: đọc token, kiểm qu
  [Servlet Filter chain]   <- chạy cho MỌI request, kể cả /actuator, /swagger, file tĩnh
    |   RequestIdFilter         (Order HIGHEST)       gắn X-Request-Id, MDC
    |   RateLimitFilter         (Order HIGHEST+10)    429 nếu hết lượt
-   |   Spring Security chain   (Order -100, từ F6)   401/403; CORS; header bảo mật
+   |   Spring Security chain   (Order -100)          xác thực JWT và kiểm quyền khi bật
    v
  [DispatcherServlet]  cửa vào Spring MVC: tìm controller nào xử lý đường dẫn này
    |
@@ -111,7 +111,7 @@ Hệ thống thật dùng nhiều lớp cùng lúc. MiniBank làm ở app để 
 
 | Thành phần | Lớp | Khi nào | Ghi chú |
 |---|---|---|---|
-| Spring Security + JWT | Security filter chain | F6 | Thêm `BearerTokenAuthenticationFilter`; kiểm token thu hồi trong Redis |
+| Spring Security + JWT | Security filter chain | Nền đã dựng, hoàn thiện ở F6 | Spring Security kiểm Bearer JWT. F6 bổ sung cấp token, phân quyền nghiệp vụ và kiểm token thu hồi trong Redis. |
 | Kiểm quyền sở hữu | Service | F6 | Không đặt ở filter: filter không biết tài khoản thuộc về ai |
 | Idempotency | Service (hoặc interceptor) | F4 | Cần biết người dùng và kết quả lần đầu; đặt ở service dễ test nhất |
 | CORS | Security | Khi có web client | Chỉ cho phép đúng nguồn, không dùng `*` |

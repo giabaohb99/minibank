@@ -49,3 +49,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 16/12/2026 | Dựng khung `spring-api/` (Spring Boot 4.2). Đổi lộ trình: vào Spring sớm (ADR-0004), dùng MySQL + Redis (ADR-0005), viết đặc tả F0-F8. |
 | 16/12/2026 | Xong F0: MySQL 8.4 + Redis 7.4 bằng Docker, rate limit Redis dùng chung (ADR-0006), 26 test trên DB thật. Viết bộ tài liệu thiết kế (8 file), quy ước (5 file), lộ trình kỹ thuật. |
 | 16/12/2026 | F1 mẫu: module customer (tạo, xem, tìm không dấu, tra CCCD), chống trùng bằng unique index (test 10 request đồng thời), che CCCD cả response lẫn log. 43 test xanh, 6 test bài tập chờ làm. |
+| 16/12/2026 | API chạy trong Compose với Watch. Thêm kiểm Bearer JWT tùy chọn, chuẩn hóa lỗi HTTP, dùng chung validation và thời gian. V3–V4 lưu micro giây vào BIGINT. Còn F1.1 và F1.2 để tự làm. |

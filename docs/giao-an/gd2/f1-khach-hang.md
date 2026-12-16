@@ -9,7 +9,7 @@ Chức năng đầu tiên trên MySQL thật. Phần mẫu (tạo, xem, tìm, tr
 ## A. Trước khi học
 
 **Đầu vào:**
-- F0 chạy được: `docker compose up -d` và `.\mvnw.cmd test` xanh.
+- F0 chạy được: `docker compose up -d --build --wait` và `.\mvnw.cmd test` xanh.
 - Đã đọc [thiết kế 01-03](../../thiet-ke/README.md) ở mức lướt.
 
 **Kiến thức nền cần có:** class và object (Bài 2), `equals`/`hashCode` (Bài 3, chưa xong cũng được).
@@ -116,7 +116,7 @@ Người chặn đúng duy nhất là **unique index** `uk_customers_national_id
    - `get`, `getByNationalId`, `search`: đều `readOnly = true`.
 5. **API** `customer/api/`:
    - `CustomerController` có 4 endpoint.
-   - DTO vào có `@Pattern` kiểm định dạng; DTO ra che CCCD, không có id và version.
+   - DTO vào dùng `@NationalId` và `@PhoneNumber`. DTO ra che CCCD và dùng `ApiTime` cho `time_created`, `time_updated`.
 6. **Test:**
    - `CustomerTest`: Java thuần, mili giây.
    - `MaskingTest`.
@@ -138,6 +138,14 @@ cd D:\giabao\minibank\spring-api; .\mvnw.cmd test "-Dtest=CustomerExerciseTest"
 ```
 
 #### Bài F1.1: Khóa và mở khóa hồ sơ (3 test)
+
+Mở `CustomerExerciseTest` và bật từng test theo thứ tự dưới đây. Sau mỗi lần bật, chạy lệnh ở mục C2.
+
+1. `lockThenUnlockCustomer` kiểm chuyển trạng thái và gọi GET để đọc lại dữ liệu từ MySQL.
+2. `lockingTwiceIs409AndUnlockingActiveIs409` kiểm mã HTTP và nội dung `detail` khi thao tác lặp.
+3. `lockingUnknownCustomerIs404` kiểm xử lý mã CIF chưa tồn tại.
+
+Khi thử trên Postman, gửi POST khóa, GET xem lại, POST khóa lần nữa, rồi POST mở khóa. Kiểm tra `time_created` giữ nguyên. Đợi qua một giây giữa hai lần đổi trạng thái để thấy `time_updated` thay đổi vì JSON chỉ hiển thị đến giây. Xem thêm [ghi chú SQL và HTML ở mục 4.12](../../thiet-ke/07-bao-mat.md).
 
 **Đề:**
 - `POST /api/v1/customers/{cifNo}/lock`: hồ sơ ACTIVE thì chuyển sang LOCKED, trả 200 kèm hồ sơ.
@@ -163,7 +171,7 @@ cd D:\giabao\minibank\spring-api; .\mvnw.cmd test "-Dtest=CustomerExerciseTest"
 - Hồ sơ đang LOCKED thì trả 409.
 
 **Gợi ý từng bước:**
-1. DTO `customer/api/dto/ChangePhoneRequest` (record), chép `@NotBlank` và `@Pattern` của `phone` từ `RegisterCustomerRequest`.
+1. Tạo DTO `customer/api/dto/ChangePhoneRequest` (record) với trường `@PhoneNumber String phone` như trong `RegisterCustomerRequest`.
 2. `Customer.changePhone(String phone, Instant now)`: hồ sơ không ACTIVE thì ném `InvalidCustomerStateException` (tái sử dụng bài F1.1).
 3. Service `changePhone(cifNo, phone)` có `@Transactional`.
 4. Controller dùng `@PatchMapping("/{cifNo}")` cùng `@Valid @RequestBody`.
@@ -171,7 +179,7 @@ cd D:\giabao\minibank\spring-api; .\mvnw.cmd test "-Dtest=CustomerExerciseTest"
 
 #### Bài F1.3 (tùy chọn, không có test sẵn, tự viết test)
 
-CCCD có 3 số đầu là mã tỉnh, từ `001` đến `096`. Viết annotation kiểm tra riêng `@NationalId` thay cho `@Pattern`: đúng 12 số và mã tỉnh hợp lệ. Gợi ý: một `@interface` có `@Constraint(validatedBy = NationalIdValidator.class)`, cộng một class `implements ConstraintValidator<NationalId, String>`. Tự viết test: `000...` và `097...` phải trả 400.
+Mở rộng `@NationalId` hiện có để kiểm tra thêm ba số đầu theo quy ước bài tập từ `001` đến `096`. Gắn `@Constraint(validatedBy = NationalIdValidator.class)` và viết class `implements ConstraintValidator<NationalId, String>`. Tự viết test để `000...` và `097...` trả 400.
 
 ---
 
@@ -203,8 +211,8 @@ CCCD có 3 số đầu là mã tỉnh, từ `001` đến `096`. Viết annotatio
 
 | Việc | Lệnh (PowerShell, trong `spring-api`) |
 |---|---|
-| Bật MySQL, Redis | `docker compose up -d` |
-| Chạy app | `.\mvnw.cmd spring-boot:run` |
+| Chạy API, MySQL và Redis | `docker compose up -d --build --wait` |
+| Xem log API | `docker compose logs -f api` |
 | Chạy mọi test | `.\mvnw.cmd test` |
 | Chạy một lớp test | `.\mvnw.cmd test "-Dtest=CustomerApiTest"` |
 | Xem bảng khách | `docker compose exec mysql mysql -uminibank -p minibank -e "SELECT cif_no, full_name, status FROM customers"` |

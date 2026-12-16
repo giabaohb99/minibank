@@ -6,7 +6,7 @@ Tài liệu đi kèm: [đặc tả F0-F8](../docs/02-dac-ta-api-spring.md), [thi
 
 ## Chạy
 
-Cần: JDK 21, Docker Desktop đang chạy. Lệnh chạy trong PowerShell, tại thư mục `spring-api`.
+Cần Docker Desktop đang chạy. Cài JDK 21 nếu muốn chạy Maven hoặc debug API trực tiếp trong IDE. Chạy các lệnh PowerShell dưới đây từ thư mục `spring-api`.
 
 **Lần đầu:** tạo file `.env` chứa mật khẩu (file này không được commit):
 
@@ -16,14 +16,24 @@ Copy-Item .env.example .env
 
 Mở `.env`, đổi `MYSQL_PASSWORD` và `MYSQL_ROOT_PASSWORD` thành chuỗi bất kỳ.
 
-**Mỗi lần làm việc:**
+**Chạy cả hệ thống trong Docker:**
 
 ```powershell
-docker compose up -d          # bật MySQL (cổng 3307) và Redis (cổng 6380)
-.\mvnw.cmd spring-boot:run    # chạy app ở http://localhost:8080
+docker compose up -d --build --wait
+docker compose ps
 ```
 
-Cổng 8080 bận thì thêm `"-Dspring-boot.run.arguments=--server.port=8095"` vào lệnh `mvnw`.
+Trong Docker Desktop, nhóm `minibank` có ba container `api`, `mysql` và `redis`. API dùng cổng `8080` trong container và được mở ở `127.0.0.1:8095` trên máy. Nếu đổi `API_PORT` trong `.env`, sửa `baseUrl` của Postman sang cùng cổng. Xem log API bằng `docker compose logs -f api`.
+
+**Tự cập nhật khi lưu code:** sau khi hệ thống đã chạy, mở một terminal ở `spring-api` và chạy:
+
+```powershell
+docker compose watch --no-up api
+```
+
+Giữ terminal này mở trong lúc code. Khi lưu file trong `src/main` hoặc `pom.xml`, Compose build và thay container API. MySQL và Redis tiếp tục chạy. Đợi [health](http://127.0.0.1:8095/actuator/health) báo `UP` rồi gửi request Postman.
+
+**Chạy API trên máy để debug trong IDE:** dừng riêng container API bằng `docker compose stop api`, bật DB và Redis bằng `docker compose up -d mysql redis`, rồi chạy `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8095"`.
 
 **Chạy test** (tự bật MySQL, Redis riêng trong Docker qua Testcontainers, không đụng dữ liệu của `docker compose`):
 
@@ -32,8 +42,8 @@ Cổng 8080 bận thì thêm `"-Dspring-boot.run.arguments=--server.port=8095"` 
 ```
 
 **Địa chỉ hữu ích:**
-- Swagger (xem và bấm thử API): http://localhost:8080/swagger-ui.html
-- Health: http://localhost:8080/actuator/health (có trạng thái `db`, `redis`). Load balancer thì kiểm `/actuator/health/readiness` ([ADR-0006](../docs/adr/0006-rate-limit-redis-fail-open.md)).
+- Swagger (xem và bấm thử API): http://127.0.0.1:8095/swagger-ui.html
+- Health: http://127.0.0.1:8095/actuator/health (có trạng thái `db`, `redis`). Load balancer thì kiểm `/actuator/health/readiness` ([ADR-0006](../docs/adr/0006-rate-limit-redis-fail-open.md)).
 - Postman: import `postman/minibank.postman_collection.json` và `postman/local.postman_environment.json`, chọn environment "MiniBank local".
 - Xem dữ liệu: `docker compose exec mysql mysql -uminibank -p minibank` (gõ mật khẩu trong `.env`), Redis: `docker compose exec redis redis-cli`.
 
@@ -43,7 +53,7 @@ Trên Windows mà Java báo `Unable to establish loopback connection`, thường
 
 ### F0 đã dựng những gì (để tự làm lại được)
 
-1. `compose.yaml`: MySQL 8.4 và Redis 7.4, mở cổng chỉ trên `127.0.0.1`, dữ liệu nằm trong volume, có healthcheck. Mật khẩu lấy từ `.env`.
+1. `compose.yaml`: API, MySQL 8.4 và Redis 7.4, chỉ mở cổng trên `127.0.0.1`. MySQL và Redis lưu dữ liệu trong volume. API chờ cả hai dịch vụ sẵn sàng và kết nối qua tên dịch vụ trong mạng Compose. Mật khẩu lấy từ `.env`.
 2. `pom.xml`: bỏ H2, thêm `mysql-connector-j`, `flyway-mysql`, `spring-boot-starter-data-redis`, Testcontainers (`testcontainers-mysql`).
 3. `application.yml`: `spring.config.import: optional:file:.env[.properties]` để app đọc cùng file `.env`; Hibernate ghi giờ UTC; Redis timeout 200 ms.
 4. `V1__create_accounts.sql` viết lại theo cú pháp MySQL và [quy ước 02](../docs/quy-uoc/02-co-so-du-lieu.md): `AUTO_INCREMENT`, `DECIMAL(19,2)`, `DATETIME(6)`, ràng buộc có tên, `CHECK (balance >= 0)`.
@@ -117,7 +127,7 @@ HTTP request
   │
   ▼  RequestIdFilter      (Filter, thứ tự 1)  gắn X-Request-Id, đưa vào MDC để mọi dòng log có mã
   ▼  RateLimitFilter      (Filter, thứ tự 2)  hết thẻ thì trả 429 NGAY, không vào tới controller
-  ▼  [Spring Security]    (sau này)           xác thực, phân quyền
+  ▼  Spring Security      (khi bật)          xác thực Bearer JWT, kiểm quyền theo luật đã khai báo
   ▼  DispatcherServlet    Spring MVC chọn controller
   ▼  AccessLogInterceptor (Interceptor)       đo thời gian, log theo mẫu đường dẫn /accounts/{number}
   ▼  AccountController    @Valid kiểm tra DTO, sai thì 400
@@ -127,6 +137,24 @@ HTTP request
 
 Lỗi ở bất kỳ đâu ──► GlobalExceptionHandler ──► JSON theo chuẩn ProblemDetail (RFC 9457)
 ```
+
+### Xác thực và mã HTTP
+
+`shared/security/ApiSecurityConfig` nhận `Authorization: Bearer <access_token>` cho `/api/**`. Spring Security kiểm chữ ký HS256, hạn `exp`, chủ thể `sub`, `iss=minibank`, `aud=minibank-api` và `token_use=access`. Nếu token mang `roles: ["CHECKER"]`, endpoint có thể kiểm bằng `@PreAuthorize("hasRole('CHECKER')")`.
+
+Mặc định `MINIBANK_SECURITY_ENABLED=false` để chạy bài tập F1 trên máy cá nhân. Để thử xác thực, đặt `MINIBANK_SECURITY_ENABLED=true` và `JWT_SECRET` trong `.env`, rồi chạy `docker compose up -d --wait` để áp dụng biến môi trường mới. Khóa HS256 cần ít nhất 32 byte ngẫu nhiên, mã hóa Base64. Test `ApiSecurityTest` tự ký token trong môi trường kiểm thử. Login, cấp và thu hồi token thuộc F6.
+
+| HTTP status | Khi nào |
+|---|---|
+| `400` | JSON hỏng hoặc trường gửi lên sai định dạng |
+| `401` | Thiếu access token hoặc token không hợp lệ |
+| `403` | Đã xác thực nhưng thiếu quyền cần thiết |
+| `404` / `409` | Không tìm thấy / trùng dữ liệu hoặc xung đột trạng thái |
+| `422` | Yêu cầu hợp lệ về định dạng nhưng vi phạm luật nghiệp vụ. Ném exception kế thừa `BusinessRuleException`. |
+| `429` | Hết lượt rate limit |
+| `500` | Lỗi hệ thống bất ngờ. Response trả thông báo chung và header `X-Request-Id` để tra log. |
+
+Trong Postman, kiểm HTTP status bằng `pm.response.to.have.status(422)`. Body lỗi có dạng `application/problem+json` và trường `status` khớp với HTTP status.
 
 **Filter hay Interceptor?**
 
@@ -166,6 +194,12 @@ Giới hạn hiện tại, cố ý để dành cho các bài sau:
 6. Thêm request vào `postman/minibank.postman_collection.json`.
 
 Filter, rate limit, xử lý lỗi và log tự áp cho module mới, không phải đăng ký gì thêm.
+
+## Dùng chung thời gian, JSON và kiểm tra dữ liệu
+
+- `shared/time` cung cấp `Clock` cho service. Entity nhận `Instant`. JPA dùng `EpochMicrosConverter` để đọc và ghi `BIGINT` theo micro giây từ Unix epoch (V3 cho tài khoản, V4 cho khách hàng).
+- `shared/web/ApiTime` định nghĩa tên JSON và định dạng giờ Việt Nam. Trong DTO, dùng `@JsonProperty(ApiTime.CREATED_AT)` và gọi `ApiTime.format(...)` trong `from(...)`. Đổi `CREATED_AT` sẽ đổi tên trường ở cả hai API.
+- `shared/validation` chứa `@NationalId` và `@PhoneNumber`. Đặt trên trường của request DTO rồi dùng `@Valid @RequestBody` ở controller. `GlobalExceptionHandler` trả HTTP 400 với lỗi từng trường. Entity kiểm luật nghiệp vụ.
 
 ## Mở rộng sau này
 
