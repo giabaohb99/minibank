@@ -19,3 +19,4 @@ Khi phỏng vấn bị hỏi "tại sao anh làm vậy", câu trả lời nằm 
 | [0004](0004-vao-spring-som.md) | Vào Spring Boot sớm, học Java core xen kẽ theo chức năng | Đã chấp nhận |
 | [0005](0005-mysql-thay-postgres.md) | Dùng MySQL thay Postgres, thêm Redis ngay từ GĐ2 | Đã chấp nhận |
 | [0006](0006-rate-limit-redis-fail-open.md) | Rate limit đếm bằng Redis, Redis chết thì cho qua | Đã chấp nhận |
+| [0007](0007-thoi-gian-epoch-micro-va-gio-viet-nam.md) | Lưu thời điểm bằng micro giây epoch, API trả giờ Việt Nam | Đã chấp nhận |

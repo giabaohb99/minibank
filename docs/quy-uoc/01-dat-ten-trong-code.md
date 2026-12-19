@@ -108,7 +108,7 @@ Không có setter công khai trên entity. Thay đổi trạng thái chỉ qua h
 - `camelCase` cho biến, `UPPER_SNAKE_CASE` cho hằng `static final`.
 - Tên có đơn vị khi là số đo: `timeoutMs`, `retryAfterSeconds`, `ttl` kiểu `Duration` thì khỏi cần đơn vị.
 - Tiền luôn là `BigDecimal`, tên rõ nghĩa: `amount`, `fee`, `balanceAfter`. So sánh bằng `compareTo`, không bằng `equals` (`1.0` và `1.00` khác nhau theo `equals`).
-- Thời gian là `Instant` (thời điểm, lưu UTC) hoặc `LocalDate` (ngày nghiệp vụ, ví dụ ngày sao kê). Không dùng `Date`, `Calendar`. Không gọi `Instant.now()` rải rác trong nghiệp vụ: tiêm `Clock` để test được.
+- Thời gian là `Instant` (thời điểm, lưu thành micro giây epoch qua `EpochMicrosConverter`) hoặc `LocalDate` (ngày nghiệp vụ, ví dụ ngày sao kê). Không dùng `Date`, `Calendar`. Không gọi `Instant.now()` rải rác trong nghiệp vụ: tiêm `Clock` để test được.
 - `boolean` đặt tên như câu hỏi: `enabled`, `isFrozen`, `hasPendingApproval`.
 - Không viết tắt trừ những từ ai cũng hiểu: `id`, `dto`, `url`, `otp`, `cif`.
 - Biến tập hợp dùng số nhiều: `accounts`, `postings`.

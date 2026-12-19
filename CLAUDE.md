@@ -53,9 +53,7 @@ docker compose up -d --build --wait
 - Dữ liệu nhạy cảm (CCCD...) phải che trong response và trong log. Có test kiểm log.
 - Schema chỉ đổi bằng migration Flyway mới (`V{n}__...sql`), không sửa migration đã chạy.
 - Rate limit dùng Redis, Redis chết thì cho qua (ADR-0006).
-- Thời gian hiện lưu dạng micro giây epoch kiểu `BIGINT` (V3, V4). API trả `time_created`/`time_updated` theo giờ Việt Nam (`shared/web/ApiTime`). JSON vào và ra đều `snake_case`, cấu hình chung ở `application.yml` (`spring.jackson.property-naming-strategy`).
-
-**Lưu ý:** `docs/quy-uoc/02` và `03` vẫn ghi `DATETIME(6)` và thời điểm ISO-8601 UTC, còn code đã lưu micro giây `BIGINT` và trả giờ Việt Nam. Chưa có ADR cho phần thời gian. Hỏi người học chốt hướng trước khi viết code mới theo bên nào.
+- Thời điểm lưu dạng micro giây epoch kiểu `BIGINT`, cột `<x>_at_epoch_us` ([ADR-0007](docs/adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md)). API trả `time_created`/`time_updated` theo giờ Việt Nam (`shared/web/ApiTime`). JSON vào và ra đều `snake_case`, cấu hình chung ở `application.yml` (`spring.jackson.property-naming-strategy`).
 
 ## An toàn
 

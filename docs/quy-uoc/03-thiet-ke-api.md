@@ -31,7 +31,7 @@ Lỗi: xem bảng ở [đặc tả mục 5](../02-dac-ta-api-spring.md#5-quy-ư�
 
 - JSON, tên trường `snake_case` cho **cả request lẫn response**: `full_name`, `cif_no`, `total_elements`. Code Java vẫn đặt `camelCase` (`fullName`); Jackson tự đổi nhờ `spring.jackson.property-naming-strategy: SNAKE_CASE` trong `application.yml`, không gắn `@JsonProperty` từng field. Tên field trong `errors` của lỗi 400 cũng là `snake_case`, đúng tên client đã gửi. Gửi `camelCase` thì field bị bỏ qua và bị báo thiếu.
 - Tiền là **số**, không phải chuỗi, tối đa 2 chữ số thập phân: `"amount": 1500000.00`. Server đọc vào `BigDecimal`.
-- Thời điểm theo ISO-8601 có múi giờ. Server trả UTC dạng `2026-12-16T03:03:17.345Z`. Ngày nghiệp vụ dạng `2026-12-16`.
+- Thời điểm trả dạng chuỗi `dd/MM/yyyy HH:mm:ss` theo giờ Việt Nam (`Asia/Ho_Chi_Minh`, UTC+7), tên trường `time_<quá khứ phân từ>`: `"time_created": "16/12/2026 23:07:13"`. Tên và định dạng đặt một chỗ ở `shared/web/ApiTime`. Ngày nghiệp vụ dạng `dd/MM/yyyy`. Chuỗi này chỉ để hiển thị: con trỏ phân trang và payload sự kiện dùng số micro giây epoch. Xem [ADR-0007](../adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md).
 - Enum trả bằng tên: `"status": "FROZEN"`.
 - Không trả entity ra ngoài. Luôn đổi sang `...Response` để không lộ cột nội bộ (`version`, `password_hash`) và để đổi DB không làm vỡ API.
 - Không nhận entity vào. Luôn nhận `...Request` chỉ chứa trường được phép gửi, tránh lỗi "mass assignment": khách tự gửi `"balance": 1000000000` mà server nhận luôn.

@@ -52,9 +52,9 @@ fee_rules
 |---|---|
 | `customers` | id, cif_no (unique), full_name, national_id (CCCD, unique), phone, status, created_at_epoch_us, updated_at_epoch_us |
 | `accounts` | id, number (unique), customer_id, type (CUSTOMER/INTERNAL), balance DECIMAL(19,2), status (ACTIVE/FROZEN/CLOSED), daily_limit, version, created_at_epoch_us |
-| `journal_entries` | id, type (DEPOSIT/WITHDRAW/TRANSFER/FEE), reference, created_by, created_at |
+| `journal_entries` | id, type (DEPOSIT/WITHDRAW/TRANSFER/FEE), reference, created_by, created_at_epoch_us |
 | `postings` | id, entry_id, account_id, direction (DEBIT/CREDIT), amount, balance_after |
-| `transfers` | id, from_account_id, to_account_id, amount, fee, status (COMPLETED/PENDING_OTP/PENDING_APPROVAL/REJECTED), idempotency_key, maker_id, checker_id, created_at |
+| `transfers` | id, from_account_id, to_account_id, amount, fee, status (COMPLETED/PENDING_OTP/PENDING_APPROVAL/REJECTED), idempotency_key, maker_id, checker_id, created_at_epoch_us |
 | `users` | id, username (unique), password_hash, role (CUSTOMER/TELLER/CHECKER), customer_id |
 | `fee_rules` | id, type, min_amount, max_amount, fee |
 
@@ -226,7 +226,7 @@ Body tạo hồ sơ dùng `full_name`, `national_id` và `phone` theo `RegisterC
 **Cách làm:**
 1. Viết bản đơn giản trước: phân trang `OFFSET`, lấy cả entity. Bật log SQL, đếm số câu truy vấn mỗi request.
 2. Viết script seed 10.000 giao dịch cho một tài khoản, đo thời gian phản hồi bằng Postman Runner hoặc `curl -w`.
-3. Tối ưu theo thứ tự: index `(account_id, created_at, id)` → projection chỉ lấy cột cần → phân trang theo con trỏ thay `OFFSET`. Đo lại sau mỗi bước.
+3. Tối ưu theo thứ tự: index `(account_id, created_at_epoch_us, id)` → projection chỉ lấy cột cần → phân trang theo con trỏ thay `OFFSET`. Đo lại sau mỗi bước.
 4. Ghi bảng số liệu trước/sau vào `docs/bao-cao/hieu-nang-sao-ke.md` (đầu vào cho báo cáo hiệu năng số 1).
 
 **Kiểm trên Postman:** trang đầu 50 dòng, có `nextCursor`; đi tiếp bằng `cursor`; khoảng ngày quá 1 năm (400).
@@ -307,7 +307,7 @@ Body tạo hồ sơ dùng `full_name`, `national_id` và `phone` theo `RegisterC
 
 - Đường dẫn có `/api/v1/`, danh từ số nhiều, hành động đặc biệt là danh từ con (`/freeze`, `/approve`).
 - Tiền gửi và trả dạng số có 2 chữ số thập phân (`"amount": 1000000.00`), đơn vị VND.
-- API tài khoản và khách hàng trả `time_created` theo giờ Việt Nam với định dạng `dd/MM/yyyy HH:mm:ss`. Hồ sơ khách hàng còn có `time_updated` cùng định dạng. Các thời điểm khác mặc định dùng ISO-8601 có múi giờ.
+- API tài khoản và khách hàng trả `time_created` theo giờ Việt Nam với định dạng `dd/MM/yyyy HH:mm:ss`. Hồ sơ khách hàng còn có `time_updated` cùng định dạng. Mọi thời điểm khác trả cùng định dạng, tên `time_<...>`; ngày nghiệp vụ dạng `dd/MM/yyyy`. DB lưu micro giây epoch kiểu `BIGINT` ([ADR-0007](adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md)).
 - Lỗi luôn trả dạng ProblemDetail như hiện có:
 
   | Mã | Khi nào |

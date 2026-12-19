@@ -178,14 +178,14 @@ Cây B+ đã sắp xếp. Tìm một giá trị đi từ gốc xuống lá trong
 
 ### 6.2 Index nhiều cột và luật "tiền tố bên trái"
 
-Index `(account_id, created_at, id)` dùng được cho:
+Index `(account_id, created_at_epoch_us, id)` dùng được cho:
 
 | Truy vấn | Dùng index? |
 |---|---|
 | `WHERE account_id = ?` | Có |
-| `WHERE account_id = ? AND created_at >= ?` | Có |
-| `WHERE account_id = ? ORDER BY created_at DESC, id DESC` | Có, không cần sắp xếp thêm |
-| `WHERE created_at >= ?` (thiếu cột đầu) | Không |
+| `WHERE account_id = ? AND created_at_epoch_us >= ?` | Có |
+| `WHERE account_id = ? ORDER BY created_at_epoch_us DESC, id DESC` | Có, không cần sắp xếp thêm |
+| `WHERE created_at_epoch_us >= ?` (thiếu cột đầu) | Không |
 
 Thứ tự cột: lọc bằng `=` trước, lọc khoảng hoặc sắp xếp sau.
 
@@ -197,7 +197,7 @@ Nếu mọi cột câu truy vấn cần đều nằm trong index, MySQL không p
 
 | Viết | Vì sao hỏng | Sửa |
 |---|---|---|
-| `WHERE DATE(created_at) = '2026-12-16'` | Hàm bọc cột | `WHERE created_at >= '2026-12-16' AND created_at < '2026-12-17'` |
+| `WHERE DATE(FROM_UNIXTIME(created_at_epoch_us / 1000000)) = '2026-12-16'` | Hàm bọc cột | Tính mốc đầu ngày và đầu ngày sau (giờ VN) ở Java, đổi ra micro giây: `WHERE created_at_epoch_us >= :from AND created_at_epoch_us < :to` |
 | `WHERE number = 100000001` (cột VARCHAR, so với số) | Phải ép kiểu từng dòng | So với chuỗi `'100000001'` |
 | `WHERE owner_name LIKE '%An'` | Ký tự đại diện ở đầu | Tìm toàn văn hoặc Elasticsearch ([thiết kế 06](06-elasticsearch-va-tim-kiem.md)) |
 | `WHERE a = ? OR b = ?` | Hai cột khác nhau | Tách hai câu `UNION`, hoặc mỗi cột một index |
@@ -206,7 +206,7 @@ Nếu mọi cột câu truy vấn cần đều nằm trong index, MySQL không p
 ### 6.5 Đọc `EXPLAIN`
 
 ```sql
-EXPLAIN SELECT ... FROM postings WHERE account_id = 7 ORDER BY created_at DESC LIMIT 50;
+EXPLAIN SELECT ... FROM postings WHERE account_id = 7 ORDER BY created_at_epoch_us DESC LIMIT 50;
 EXPLAIN ANALYZE ...   -- chạy thật và báo thời gian từng bước
 ```
 
@@ -291,15 +291,15 @@ Luật: **đo trước, tối ưu sau**. Làm theo thứ tự dưới đây, bư
 
 ```sql
 -- OFFSET: MySQL vẫn phải đọc rồi bỏ 9.000 dòng đầu
-SELECT ... WHERE account_id = 7 ORDER BY created_at DESC, id DESC LIMIT 50 OFFSET 9000;
+SELECT ... WHERE account_id = 7 ORDER BY created_at_epoch_us DESC, id DESC LIMIT 50 OFFSET 9000;
 
 -- Con trỏ: nhảy thẳng tới vị trí nhờ index, trang 1 hay trang 200 đều nhanh như nhau
 SELECT ... WHERE account_id = 7
-  AND (created_at, id) < (:lastCreatedAt, :lastId)
-ORDER BY created_at DESC, id DESC LIMIT 50;
+  AND (created_at_epoch_us, id) < (:lastCreatedAtEpochUs, :lastId)
+ORDER BY created_at_epoch_us DESC, id DESC LIMIT 50;
 ```
 
-Con trỏ trả cho client là `(lastCreatedAt, lastId)` mã hóa base64, client không cần hiểu nó.
+Con trỏ trả cho client là `(lastCreatedAtEpochUs, lastId)` mã hóa base64, client không cần hiểu nó.
 
 **Ghi hàng loạt.**
 - Hibernate **không gộp được** lệnh `INSERT` theo lô (JDBC batch) khi khóa chính là `IDENTITY`, vì phải chờ MySQL trả id của từng dòng.
@@ -313,12 +313,13 @@ Con trỏ trả cho client là `(lastCreatedAt, lastId)` mã hóa base64, client
 **Partition.**
 
 ```sql
-PARTITION BY RANGE COLUMNS (created_at) (
-  PARTITION p2026_11 VALUES LESS THAN ('2026-12-01'),
-  PARTITION p2026_12 VALUES LESS THAN ('2027-01-01'), ...)
+-- Mốc là 00:00 giờ VN ngày 01/12/2026 và 01/01/2027, đổi ra micro giây epoch
+PARTITION BY RANGE (created_at_epoch_us) (
+  PARTITION p2026_11 VALUES LESS THAN (1796058000000000),
+  PARTITION p2026_12 VALUES LESS THAN (1798736400000000), ...)
 ```
 
-- Truy vấn có `created_at` trong điều kiện thì MySQL chỉ đọc partition liên quan (partition pruning).
+- Truy vấn có `created_at_epoch_us` trong điều kiện thì MySQL chỉ đọc partition liên quan (partition pruning).
 - Xóa dữ liệu cũ bằng `DROP PARTITION`: tức thì, không phải `DELETE` hàng triệu dòng.
 
 **Đổi cấu trúc bảng lớn.**
@@ -338,7 +339,7 @@ PARTITION BY RANGE COLUMNS (created_at) (
 
 | Chức năng | Phần của tài liệu này |
 |---|---|
-| F0 | Flyway trên MySQL, `CHECK`, UTC, Testcontainers |
+| F0 | Flyway trên MySQL, `CHECK`, thời điểm micro giây epoch ([ADR-0007](../adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md)), Testcontainers |
 | F1 | `uk_customers_national_id`, bắt lỗi trùng theo tên ràng buộc (mục 5 quy ước 02) |
 | F2 | `@Version`, `LAZY`, khóa ngoại |
 | F3 | Mục 3, 7: transaction, bút toán kép, câu đối soát |

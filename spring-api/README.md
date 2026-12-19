@@ -56,7 +56,7 @@ Trên Windows mà Java báo `Unable to establish loopback connection`, thường
 1. `compose.yaml`: API, MySQL 8.4 và Redis 7.4, chỉ mở cổng trên `127.0.0.1`. MySQL và Redis lưu dữ liệu trong volume. API chờ cả hai dịch vụ sẵn sàng và kết nối qua tên dịch vụ trong mạng Compose. Mật khẩu lấy từ `.env`.
 2. `pom.xml`: bỏ H2, thêm `mysql-connector-j`, `flyway-mysql`, `spring-boot-starter-data-redis`, Testcontainers (`testcontainers-mysql`).
 3. `application.yml`: `spring.config.import: optional:file:.env[.properties]` để app đọc cùng file `.env`; Hibernate ghi giờ UTC; Redis timeout 200 ms.
-4. `V1__create_accounts.sql` viết lại theo cú pháp MySQL và [quy ước 02](../docs/quy-uoc/02-co-so-du-lieu.md): `AUTO_INCREMENT`, `DECIMAL(19,2)`, `DATETIME(6)`, ràng buộc có tên, `CHECK (balance >= 0)`.
+4. `V1__create_accounts.sql` viết lại theo cú pháp MySQL và [quy ước 02](../docs/quy-uoc/02-co-so-du-lieu.md): `AUTO_INCREMENT`, `DECIMAL(19,2)`, `DATETIME(6)`, ràng buộc có tên, `CHECK (balance >= 0)`. Sau đó V3, V4 đổi cột thời điểm sang `BIGINT` micro giây ([ADR-0007](../docs/adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md)).
 5. Rate limit: `RateLimiter` thành interface, có `RedisRateLimiter` (Lua chạy nguyên tử trong Redis, `resources/ratelimit/token_bucket.lua`) và `InMemoryRateLimiter`. Chọn bằng `minibank.rate-limit.store`.
 6. Test: lớp cha `support/IntegrationTest` bật MySQL + Redis một lần cho cả lượt test; `RedisRateLimiterTest` chứng minh 2 bản app dùng chung bộ đếm, 100 luồng không vượt giới hạn, Redis chết thì cho qua mà không treo.
 7. `GlobalExceptionHandler` thêm lưới an toàn: lỗi không lường trước trả 500 với thông báo chung, không lộ chi tiết.

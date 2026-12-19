@@ -55,8 +55,8 @@ CREATE TABLE outbox_events (
     aggregate_id    VARCHAR(50)  NOT NULL,   -- dùng làm key của message Kafka
     event_type      VARCHAR(100) NOT NULL,   -- TransferCompleted
     payload         JSON         NOT NULL,
-    created_at      DATETIME(6)  NOT NULL,
-    published_at    DATETIME(6)  NULL,
+    created_at_epoch_us    BIGINT  NOT NULL,
+    published_at_epoch_us  BIGINT  NULL,
     CONSTRAINT pk_outbox_events PRIMARY KEY (id),
     INDEX ix_outbox_events_published_at_id (published_at, id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4;
@@ -117,7 +117,7 @@ MiniBank chọn **orchestration** cho chuyển liên ngân hàng, vì cần theo
 - Chỉ dùng khi đọc và ghi khác nhau thật sự. Ở MiniBank là sao kê dài và tìm kiếm, không phải số dư.
 
 ### 2.11. Thay đổi cấu trúc sự kiện (schema evolution)
-- Payload luôn có `eventId` (UUID), `occurredAt` (UTC, ISO-8601), `aggregateId`, `version`.
+- Payload luôn có `eventId` (UUID), `occurred_at_epoch_us` (micro giây epoch, [ADR-0007](../adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md)), `aggregateId`, `version`.
 - Thay đổi tương thích ngược (thêm trường có giá trị mặc định): giữ `v1`. Bên nhận bỏ qua trường lạ.
 - Thay đổi phá vỡ (đổi tên, đổi kiểu, xóa trường): tạo topic `v2`, phát song song một thời gian, rồi mới tắt `v1`.
 - Schema Registry (Avro, Protobuf, JSON Schema) kiểm tính tương thích ngay lúc producer gửi. Khái niệm này nên biết; MiniBank bắt đầu với JSON và test hợp đồng.

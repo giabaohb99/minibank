@@ -37,7 +37,7 @@ Elasticsearch (ES) là công cụ tìm kiếm dựa trên Lucene, làm tốt đ�
 | `text` | Có, tách thành từ | Họ tên, nội dung chuyển khoản: tìm full-text |
 | `keyword` | Không, giữ nguyên chuỗi | Số tài khoản, `cifNo`, trạng thái: lọc chính xác, sắp xếp, gom nhóm |
 | `scaled_float` / `long` | | Số tiền. Tiền VND lưu dạng `long` theo đồng là đủ cho tìm kiếm. Con số chính xác lấy từ MySQL |
-| `date` | | Thời gian, lưu UTC |
+| `date` | | Thời gian. DB lưu micro giây epoch: chia 1.000 ra mili giây rồi index với `format: epoch_millis` |
 
 Một trường có thể có cả hai: `full_name` là `text`, kèm trường con `full_name.raw` là `keyword` để sắp xếp.
 
@@ -63,7 +63,7 @@ Một trường có thể có cả hai: `full_name` là `text`, kèm trường c
 | Ghi kép trong service | Ghi MySQL rồi gọi ES | **Xấu**: lệch dữ liệu khi một bên lỗi (xem dual write ở [05](05-event-driven.md#23-vấn-đề-ghi-kép-dual-write)) |
 | Sự kiện qua Outbox + Kafka | Consumer `search-indexer` nghe `TransferCompleted`, `CustomerUpdated` rồi ghi ES | **Tốt**: không mất, thử lại được. Cần consumer idempotent: dùng id nghiệp vụ làm `_id` của document |
 | CDC (Debezium) | Đọc binlog MySQL, đẩy thay đổi sang Kafka, rồi sang ES | **Tốt**: không phải sửa code nghiệp vụ. Nhưng document là dòng của bảng, phải biến đổi thêm |
-| Quét định kỳ theo `updated_at` | Job đọc các dòng mới sửa | Tạm được cho dữ liệu ít đổi. Không bắt được dòng bị xóa |
+| Quét định kỳ theo `updated_at_epoch_us` | Job đọc các dòng mới sửa | Tạm được cho dữ liệu ít đổi. Không bắt được dòng bị xóa |
 
 Dùng id nghiệp vụ làm `_id` thì ghi lặp chỉ là ghi đè: idempotent tự nhiên. Kèm số `version` lấy từ MySQL (`version_type: external`) để bản cũ tới muộn không đè bản mới.
 

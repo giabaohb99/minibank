@@ -28,7 +28,8 @@ spring:
     open-in-view: false
     properties:
       hibernate:
-        # Instant ghi xuống cột DATETIME(6) theo giờ UTC, không phụ thuộc múi giờ của máy chạy app.
+        # Cột thời điểm hiện là BIGINT micro giây (EpochMicrosConverter, ADR-0007), không qua phần này.
+        # Giữ lại để nếu có cột DATETIME thì Instant vẫn ghi theo UTC, không phụ thuộc múi giờ máy chạy app.
         jdbc.time_zone: UTC
         type.preferred_instant_jdbc_type: TIMESTAMP
   data:

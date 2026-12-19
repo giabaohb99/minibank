@@ -16,7 +16,7 @@ Mọi tên đều `snake_case`, chữ thường, tiếng Anh, không dấu, khô
 | Cột | danh từ số ít | `owner_name`, `balance` |
 | Khóa chính | `id` | |
 | Khóa ngoại | `<bảng số ít>_id` | `customer_id`, `from_account_id` |
-| Cột thời điểm | `<động từ quá khứ>_at` | `created_at`, `approved_at`, `published_at` |
+| Cột thời điểm | `<động từ quá khứ>_at_epoch_us` | `created_at_epoch_us`, `approved_at_epoch_us`, `published_at_epoch_us` |
 | Cột ngày nghiệp vụ | `<danh từ>_date` | `value_date`, `maturity_date` |
 | Cột đúng/sai | `is_<tính từ>` hoặc `has_<danh từ>` | `is_internal` |
 | Cột người thực hiện | `<vai trò>_id` hoặc `<động từ>_by` | `maker_id`, `created_by` |
@@ -28,7 +28,7 @@ Ràng buộc và index có tên **tường minh**. Khi lỗi xảy ra, MySQL bá
 |---|---|---|
 | Khóa chính | `pk_<bảng>` | `pk_accounts` (MySQL luôn đổi thành `PRIMARY`, vẫn ghi để nhất quán) |
 | Duy nhất | `uk_<bảng>_<cột>[_<cột>]` | `uk_customers_national_id` |
-| Index thường | `ix_<bảng>_<cột>[_<cột>]` | `ix_postings_account_id_created_at` |
+| Index thường | `ix_<bảng>_<cột>[_<cột>]` | `ix_postings_account_id_created_at_epoch_us` |
 | Khóa ngoại | `fk_<bảng>_<bảng được trỏ tới>` | `fk_accounts_customers` |
 | Kiểm tra | `ck_<bảng>_<ý nghĩa>` | `ck_accounts_balance_not_negative` |
 
@@ -42,7 +42,7 @@ Ví dụ: lỗi `Duplicate entry '079...' for key 'uk_customers_national_id'` ch
 | Khóa ngoại | `BIGINT NOT NULL` | `Long` hoặc quan hệ `@ManyToOne` | Cùng kiểu với cột được trỏ tới |
 | **Tiền** | `DECIMAL(19,2)` | `BigDecimal` | **Không bao giờ** `FLOAT`/`DOUBLE`: 0,1 + 0,2 ≠ 0,3. VND không có số lẻ nhưng giữ 2 số để tính phí theo %, lãi |
 | Tỷ lệ (lãi suất, % phí) | `DECIMAL(9,6)` | `BigDecimal` | 0,02% = `0.000200` |
-| Thời điểm | `DATETIME(6)`, lưu **UTC** | `Instant` | Không dùng `TIMESTAMP` vì chỉ tới năm 2038. `(6)` = micro giây, đủ để sắp thứ tự giao dịch |
+| Thời điểm | `BIGINT`, số **micro giây** từ `1970-01-01 00:00:00 UTC` | `Instant` + `@Convert(converter = EpochMicrosConverter.class)` | Một con số không có múi giờ nên không lệch 7 tiếng vì cấu hình driver. Micro giây đủ để sắp thứ tự giao dịch. Không dùng `TIMESTAMP` (chỉ tới năm 2038). Xem [ADR-0007](../adr/0007-thoi-gian-epoch-micro-va-gio-viet-nam.md) |
 | Ngày nghiệp vụ | `DATE` | `LocalDate` | Ngày hạch toán, ngày đáo hạn: là ngày theo lịch VN, không phải thời điểm |
 | Trạng thái, loại | `VARCHAR(20)` + `CHECK` | `enum` với `@Enumerated(STRING)` | Không dùng kiểu `ENUM` của MySQL: thêm giá trị phải `ALTER TABLE` khóa bảng |
 | Đúng/sai | `BOOLEAN` (thực chất `TINYINT(1)`) | `boolean` | |
@@ -61,8 +61,8 @@ Bảng mã mặc định: `utf8mb4` / `utf8mb4_0900_ai_ci` (lưu đủ tiếng V
 ```sql
 id          BIGINT      NOT NULL AUTO_INCREMENT,
 ...
-created_at  DATETIME(6) NOT NULL,
-updated_at  DATETIME(6) NOT NULL,      -- bảng chỉ thêm, không sửa (postings, journal_entries) thì bỏ cột này
+created_at_epoch_us  BIGINT  NOT NULL,
+updated_at_epoch_us  BIGINT  NOT NULL,   -- bảng chỉ thêm, không sửa (postings, journal_entries) thì bỏ cột này
 version     BIGINT      NOT NULL DEFAULT 0,   -- bảng có cập nhật đồng thời (accounts, transfers)
 ```
 
@@ -85,7 +85,7 @@ Bảng sổ cái (`journal_entries`, `postings`) và bảng nhật ký (`audit_l
 ## 6. Index
 
 - Mỗi khóa ngoại có index (MySQL tự tạo nếu chưa có, nhưng nên ghi rõ trong migration).
-- Index nhiều cột xếp theo thứ tự: cột lọc bằng `=` trước, cột lọc khoảng hoặc sắp xếp sau. Ví dụ sao kê lọc `account_id = ?` và sắp `created_at`: `ix_postings_account_id_created_at (account_id, created_at, id)`.
+- Index nhiều cột xếp theo thứ tự: cột lọc bằng `=` trước, cột lọc khoảng hoặc sắp xếp sau. Ví dụ sao kê lọc `account_id = ?` và sắp `created_at_epoch_us`: `ix_postings_account_id_created_at_epoch_us (account_id, created_at_epoch_us, id)`.
 - Thêm index phải có lý do: câu truy vấn nào dùng, `EXPLAIN` trước và sau. Index làm chậm lệnh ghi và tốn chỗ.
 - Chi tiết: [thiết kế 03, mục index](../thiet-ke/03-co-so-du-lieu.md#6-index).
 
@@ -94,7 +94,7 @@ Bảng sổ cái (`journal_entries`, `postings`) và bảng nhật ký (`audit_l
 - Tên file: `V<số>__<động_từ>_<đối_tượng>.sql`, số tăng dần, hai dấu gạch dưới.
   - `V2__create_customers.sql`
   - `V3__add_customer_id_to_accounts.sql`
-  - `V7__create_ix_postings_account_id_created_at.sql`
+  - `V7__create_ix_postings_account_id_created_at_epoch_us.sql`
 - **Không sửa file đã chạy** ở bất kỳ môi trường dùng chung nào. Sai thì viết file mới để sửa.
 - Mỗi file làm một việc, chạy được trên bảng đang có dữ liệu.
 - Đổi tên hoặc xóa cột theo kiểu **mở rộng rồi thu hẹp** (expand-contract), để app cũ và app mới chạy cùng lúc được:

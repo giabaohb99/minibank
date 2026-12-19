@@ -52,3 +52,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 16/12/2026 | API chạy trong Compose với Watch. Thêm kiểm Bearer JWT tùy chọn, chuẩn hóa lỗi HTTP, dùng chung validation và thời gian. V3–V4 lưu micro giây vào BIGINT. Còn F1.1 và F1.2 để tự làm. |
 | 16/12/2026 | F1.1 dùng một API với CIF và trạng thái đích trong body. |
 | 19/12/2026 | JSON toàn API thống nhất `snake_case` cho cả request lẫn response (cấu hình Jackson chung), lỗi 400 báo tên field `snake_case`. Thêm `CLAUDE.md`. |
+| 19/12/2026 | Chốt quy ước thời gian theo code: DB lưu micro giây epoch `BIGINT`, API trả giờ VN `dd/MM/yyyy HH:mm:ss` (ADR-0007). Sửa quy ước 01-03 và tài liệu thiết kế cho khớp. |
