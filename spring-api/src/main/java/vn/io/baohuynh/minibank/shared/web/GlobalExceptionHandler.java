@@ -1,6 +1,7 @@
 package vn.io.baohuynh.minibank.shared.web;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,17 +59,22 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    /** @Valid thất bại: trả 400 kèm danh sách field sai, ví dụ {"errors": {"ownerName": "..."}}. */
+    /** @Valid thất bại: trả 400 kèm danh sách field sai, ví dụ {"errors": {"owner_name": "..."}}. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail invalid(MethodArgumentNotValidException e) {
         Map<String, String> errors = new LinkedHashMap<>();
         for (FieldError field : e.getBindingResult().getFieldErrors()) {
-            errors.putIfAbsent(field.getField(), field.getDefaultMessage());
+            errors.putIfAbsent(toJsonName(field.getField()), field.getDefaultMessage());
         }
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Dữ liệu gửi lên không hợp lệ");
         problem.setTitle("Dữ liệu không hợp lệ");
         problem.setProperty("errors", errors);
         return problem;
+    }
+
+    /** Tên field trong lỗi phải khớp tên client đã gửi: ownerName (Java) thành owner_name (JSON). */
+    static String toJsonName(String javaName) {
+        return javaName.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
     }
 
     /** JSON hỏng, hoặc gửi chữ vào chỗ cần số. */

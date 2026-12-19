@@ -29,7 +29,7 @@ Lỗi: xem bảng ở [đặc tả mục 5](../02-dac-ta-api-spring.md#5-quy-ư�
 
 ## 3. Dữ liệu gửi và nhận
 
-- JSON, tên trường `camelCase`.
+- JSON, tên trường `snake_case` cho **cả request lẫn response**: `full_name`, `cif_no`, `total_elements`. Code Java vẫn đặt `camelCase` (`fullName`); Jackson tự đổi nhờ `spring.jackson.property-naming-strategy: SNAKE_CASE` trong `application.yml`, không gắn `@JsonProperty` từng field. Tên field trong `errors` của lỗi 400 cũng là `snake_case`, đúng tên client đã gửi. Gửi `camelCase` thì field bị bỏ qua và bị báo thiếu.
 - Tiền là **số**, không phải chuỗi, tối đa 2 chữ số thập phân: `"amount": 1500000.00`. Server đọc vào `BigDecimal`.
 - Thời điểm theo ISO-8601 có múi giờ. Server trả UTC dạng `2026-12-16T03:03:17.345Z`. Ngày nghiệp vụ dạng `2026-12-16`.
 - Enum trả bằng tên: `"status": "FROZEN"`.
@@ -58,7 +58,7 @@ Mọi lỗi theo ProblemDetail (RFC 9457), do `GlobalExceptionHandler` sinh ra:
 
 ## 5. Phân trang
 
-- Danh sách nhỏ, ít thay đổi: `?page=0&size=20`, trả kèm `totalElements`.
+- Danh sách nhỏ, ít thay đổi: `?page=0&size=20`, trả kèm `total_elements`.
 - Danh sách lớn, liên tục thêm mới (sao kê, lịch sử giao dịch): phân trang theo con trỏ `?size=50&cursor=<chuỗi mờ>`, trả `nextCursor`. Lý do ở [thiết kế 03, mục dữ liệu lớn](../thiet-ke/03-co-so-du-lieu.md#8-khi-dữ-liệu-lớn).
 - `size` có trần (ví dụ 100). Không cho client lấy cả bảng.
 

@@ -139,7 +139,7 @@ cd D:\giabao\minibank\spring-api; .\mvnw.cmd test "-Dtest=CustomerExerciseTest"
 
 #### Bài F1.1. Khóa và mở khóa hồ sơ
 
-Gửi `POST /api/v1/customers/status` với body `{"cifNo":"10000001","status":"LOCKED"}` để khóa. Gửi cùng API với `status: "ACTIVE"` để mở khóa.
+Gửi `POST /api/v1/customers/status` với body `{"cif_no":"10000001","status":"LOCKED"}` để khóa. Gửi cùng API với `status: "ACTIVE"` để mở khóa.
 
 - API trả 200 kèm hồ sơ. `time_updated` lấy từ đồng hồ máy chủ.
 - Body sai trả 400, CIF chưa tồn tại trả 404 và gửi lại trạng thái hiện tại trả 409.
@@ -173,7 +173,7 @@ Mở rộng `@NationalId` hiện có để kiểm tra thêm ba số đầu theo 
 1. Đổi `DuplicateNationalIdException` thành `extends Exception` (checked) thì code còn biên dịch không? Nếu sửa cho biên dịch được, chuyện gì xảy ra với transaction khi trùng CCCD?
 2. Vì sao `register` dùng `saveAndFlush` chứ không dùng `save`? (Gợi ý: khóa chính là IDENTITY nên `save` đã chạy INSERT ngay rồi. Vậy `flush` thêm vào để chắc chắn điều gì, nếu sau này đổi cách sinh khóa chính?)
 3. Bài F1.1 không gọi `save` mà trạng thái vẫn được lưu. Cơ chế gì làm việc đó? Nếu bỏ `@Transactional` ở service thì sao?
-4. Vì sao tra theo CCCD dùng `POST` có body chứ không dùng `GET /customers?nationalId=...`?
+4. Vì sao tra theo CCCD dùng `POST` có body chứ không dùng `GET /customers?national_id=...`?
 5. Hai giao dịch viên cùng mở hồ sơ, người A đổi số điện thoại, người B khóa hồ sơ, cả hai bấm lưu cùng lúc. Cột `version` làm gì trong tình huống này? Người lưu sau nhận được lỗi gì?
 6. Vì sao `CustomerResponse` không trả `id`? Lộ `id` tự tăng thì người ngoài suy ra được gì?
 7. Test log lúc đầu đỏ vì Hibernate ghi lỗi SQL. Ngoài cách tắt logger, còn cách nào khác? So sánh cái giá của từng cách.

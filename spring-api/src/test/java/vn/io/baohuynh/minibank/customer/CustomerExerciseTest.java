@@ -81,7 +81,7 @@ class CustomerExerciseTest extends IntegrationTest {
     void rejectsInvalidStatusBody() throws Exception {
         changeStatus("123", "SUSPENDED")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.cifNo").exists())
+                .andExpect(jsonPath("$.errors.cif_no").exists())
                 .andExpect(jsonPath("$.errors.status").exists());
     }
 
@@ -130,12 +130,12 @@ class CustomerExerciseTest extends IntegrationTest {
             throws Exception {
         return mvc.perform(post("/api/v1/customers/status").contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"cifNo": "%s", "status": "%s"}""".formatted(cifNo, status)));
+                        {"cif_no": "%s", "status": "%s"}""".formatted(cifNo, status)));
     }
 
     private String newCustomer() throws Exception {
         String body = mvc.perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"fullName": "Bài Tập", "nationalId": "%s", "phone": "0900000000"}"""
+                        {"full_name": "Bài Tập", "national_id": "%s", "phone": "0900000000"}"""
                         .formatted(CustomerApiTest.randomNationalId())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();

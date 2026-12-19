@@ -33,7 +33,7 @@ class AccountApiTest extends IntegrationTest {
 
     private String open(String ownerName) throws Exception {
         String body = mvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ownerName\": \"" + ownerName + "\"}"))
+                        .content("{\"owner_name\": \"" + ownerName + "\"}"))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.number");
@@ -42,11 +42,11 @@ class AccountApiTest extends IntegrationTest {
     @Test
     void openAccountReturns201WithLocationAndZeroBalance() throws Exception {
         mvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ownerName\": \"  Nguyễn Văn An  \"}"))
+                        .content("{\"owner_name\": \"  Nguyễn Văn An  \"}"))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", matchesPattern("/api/v1/accounts/1\\d{8}")))
                 .andExpect(jsonPath("$.number").value(matchesPattern("1\\d{8}")))
-                .andExpect(jsonPath("$.ownerName").value("Nguyễn Văn An"))
+                .andExpect(jsonPath("$.owner_name").value("Nguyễn Văn An"))
                 .andExpect(jsonPath("$.balance").value(0.0))
                 .andExpect(jsonPath("$.time_created").value(matchesPattern("\\d{2}/\\d{2}/\\d{4} \\d{2}:\\d{2}:\\d{2}")))
                 .andExpect(jsonPath("$.createdAt").doesNotExist())
@@ -61,7 +61,7 @@ class AccountApiTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/accounts/" + number))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.ownerName").value("Trần Thị Bình"))
+                .andExpect(jsonPath("$.owner_name").value("Trần Thị Bình"))
                 .andExpect(jsonPath("$.time_created").value("17/12/2026 01:07:13"));
     }
 
@@ -76,9 +76,9 @@ class AccountApiTest extends IntegrationTest {
 
     @Test
     void blankOwnerNameIs400WithFieldErrors() throws Exception {
-        mvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON).content("{\"ownerName\": \" \"}"))
+        mvc.perform(post("/api/v1/accounts").contentType(MediaType.APPLICATION_JSON).content("{\"owner_name\": \" \"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.ownerName").value("Tên chủ tài khoản không được để trống"));
+                .andExpect(jsonPath("$.errors.owner_name").value("Tên chủ tài khoản không được để trống"));
     }
 
     @Test
@@ -130,7 +130,7 @@ class AccountApiTest extends IntegrationTest {
         open("Võ Văn Em");
         mvc.perform(get("/api/v1/accounts"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].ownerName", hasItem("Võ Văn Em")));
+                .andExpect(jsonPath("$[*].owner_name", hasItem("Võ Văn Em")));
     }
 
     @Test

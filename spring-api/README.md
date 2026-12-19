@@ -198,6 +198,7 @@ Filter, rate limit, xử lý lỗi và log tự áp cho module mới, không ph�
 ## Dùng chung thời gian, JSON và kiểm tra dữ liệu
 
 - `shared/time` cung cấp `Clock` cho service. Entity nhận `Instant`. JPA dùng `EpochMicrosConverter` để đọc và ghi `BIGINT` theo micro giây từ Unix epoch (V3 cho tài khoản, V4 cho khách hàng).
+- Tên trường JSON là `snake_case` cho cả request và response, cấu hình một chỗ ở `spring.jackson.property-naming-strategy` trong `application.yml`. Field Java vẫn `camelCase`, không cần `@JsonProperty` (trừ khi tên JSON khác hẳn tên field, như `time_created`).
 - `shared/web/ApiTime` định nghĩa tên JSON và định dạng giờ Việt Nam. Trong DTO, dùng `@JsonProperty(ApiTime.CREATED_AT)` và gọi `ApiTime.format(...)` trong `from(...)`. Đổi `CREATED_AT` sẽ đổi tên trường ở cả hai API.
 - `shared/validation` chứa `@NationalId` và `@PhoneNumber`. Đặt trên trường của request DTO rồi dùng `@Valid @RequestBody` ở controller. `GlobalExceptionHandler` trả HTTP 400 với lỗi từng trường. Entity kiểm luật nghiệp vụ.
 

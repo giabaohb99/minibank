@@ -51,3 +51,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 16/12/2026 | F1 mẫu: module customer (tạo, xem, tìm không dấu, tra CCCD), chống trùng bằng unique index (test 10 request đồng thời), che CCCD cả response lẫn log. 43 test xanh, 6 test bài tập chờ làm. |
 | 16/12/2026 | API chạy trong Compose với Watch. Thêm kiểm Bearer JWT tùy chọn, chuẩn hóa lỗi HTTP, dùng chung validation và thời gian. V3–V4 lưu micro giây vào BIGINT. Còn F1.1 và F1.2 để tự làm. |
 | 16/12/2026 | F1.1 dùng một API với CIF và trạng thái đích trong body. |
+| 19/12/2026 | JSON toàn API thống nhất `snake_case` cho cả request lẫn response (cấu hình Jackson chung), lỗi 400 báo tên field `snake_case`. Thêm `CLAUDE.md`. |

@@ -7,6 +7,10 @@ spring:
     # Đọc thêm file .env (nếu có) như một file properties: MYSQL_PASSWORD=... thành ${MYSQL_PASSWORD}.
     # Chạy app từ thư mục spring-api. Trên server thật thì đặt biến môi trường, không dùng file.
     import: optional:file:.env[.properties]
+  jackson:
+    # Mọi tên trường JSON (cả request lẫn response) dùng snake_case: field Java fullName thành "full_name".
+    # Đặt một chỗ cho cả API, không gắn @JsonProperty từng field. Xem docs/quy-uoc/03-thiet-ke-api.md.
+    property-naming-strategy: SNAKE_CASE
   datasource:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3307}/${MYSQL_DATABASE:minibank}
     username: ${MYSQL_USER:minibank}

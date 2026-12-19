@@ -10,10 +10,11 @@ import vn.io.baohuynh.minibank.shared.web.ApiTime;
  * Hồ sơ trả về. CCCD LUÔN bị che, kể cả khi giao dịch viên vừa gõ đúng số đó:
  * màn hình, log của client, ảnh chụp màn hình đều không giữ được số đầy đủ.
  * Không trả id nội bộ, version.
+ * Tên trường JSON tự đổi sang snake_case (cifNo thành cif_no) nhờ spring.jackson.property-naming-strategy.
  */
-public record CustomerResponse(@JsonProperty("cif_no") String cifNo,
-                               @JsonProperty("full_name") String fullName,
-                               @JsonProperty("national_id") String nationalId,
+public record CustomerResponse(String cifNo,
+                               String fullName,
+                               String nationalId,
                                String phone,
                                CustomerStatus status,
                                @JsonProperty(ApiTime.CREATED_AT) String createdAt,

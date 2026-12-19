@@ -113,8 +113,8 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 | POST | `/api/v1/customers` | TELLER | 201 + Location |
 | GET | `/api/v1/customers/{cifNo}` | TELLER | 200 |
 | GET | `/api/v1/customers?q=&page=&size=` | TELLER | 200, phân trang. `q` là SĐT, mã CIF hoặc phần đầu họ tên (không phân biệt dấu) |
-| POST | `/api/v1/customers/lookup` body `{nationalId}` | TELLER | 200 hoặc 404. Tra theo CCCD bằng body để số CCCD không nằm trên URL |
-| POST | `/api/v1/customers/status`, body `{cifNo, status}` | TELLER | 200 khi đổi trạng thái, 400 khi body sai, 404 khi CIF chưa tồn tại, 409 khi trùng trạng thái. `status` là `LOCKED` hoặc `ACTIVE`. |
+| POST | `/api/v1/customers/lookup` body `{national_id}` | TELLER | 200 hoặc 404. Tra theo CCCD bằng body để số CCCD không nằm trên URL |
+| POST | `/api/v1/customers/status`, body `{cif_no, status}` | TELLER | 200 khi đổi trạng thái, 400 khi body sai, 404 khi CIF chưa tồn tại, 409 khi trùng trạng thái. `status` là `LOCKED` hoặc `ACTIVE`. |
 | PATCH | `/api/v1/customers/{cifNo}` body `{phone}` | TELLER | 200 (bài tập F1.2) |
 
 **Luật:**
@@ -129,9 +129,9 @@ Làm theo đúng thứ tự. Mỗi chức năng xong khi: test tự động xanh
 3. Thêm `ConflictException` vào `shared/error`, map sang 409 trong `GlobalExceptionHandler`.
 4. Che CCCD bằng một hàm trong DTO response; thêm test chứng minh log không chứa CCCD đầy đủ.
 
-Body tạo hồ sơ dùng `fullName`, `nationalId` và `phone` theo `RegisterCustomerRequest`. Mỗi hồ sơ trong response dùng `cif_no`, `full_name`, `national_id`, `phone`, `status`, `time_created` và `time_updated` theo `CustomerResponse`.
+Body tạo hồ sơ dùng `full_name`, `national_id` và `phone` theo `RegisterCustomerRequest`. Mọi JSON vào và ra đều `snake_case` (xem [quy ước API](quy-uoc/03-thiet-ke-api.md#3-dữ-liệu-gửi-và-nhận)). Mỗi hồ sơ trong response dùng `cif_no`, `full_name`, `national_id`, `phone`, `status`, `time_created` và `time_updated` theo `CustomerResponse`.
 
-**Kiểm trên Postman.** Tạo khách hợp lệ và lưu `cif_no` từ response vào biến `cifNo`. Tạo lại cùng CCCD sẽ trả 409. CCCD 11 số trả 400 với `errors.nationalId`. Khi tra theo CIF, kiểm tra CCCD đã bị che.
+**Kiểm trên Postman.** Tạo khách hợp lệ và lưu `cif_no` từ response vào biến `cifNo`. Tạo lại cùng CCCD sẽ trả 409. CCCD 11 số trả 400 với `errors.national_id`. Khi tra theo CIF, kiểm tra CCCD đã bị che.
 
 **Hỏi phỏng vấn:** kiểm trùng bằng `existsBy...` trước khi lưu có đủ không, khi 2 request cùng lúc? (Không: phải dựa vào unique index và bắt lỗi vi phạm ràng buộc.)
 

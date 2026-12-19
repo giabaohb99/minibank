@@ -46,7 +46,7 @@ class RateLimitApiTest extends IntegrationTest {
     @Test
     void writesHaveTheirOwnStricterLimit() throws Exception {
         String ip = "10.0.0.3";
-        String body = "{\"ownerName\": \"Hacker\"}";
+        String body = "{\"owner_name\": \"Hacker\"}";
         mvc.perform(post("/api/v1/accounts").with(r -> { r.setRemoteAddr(ip); return r; })
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isCreated());

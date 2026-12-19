@@ -76,7 +76,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ownerName\": \"Nguyễn Văn An\"\n}",
+              "raw": "{\n  \"owner_name\": \"Nguyễn Văn An\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -334,7 +334,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{ \"ownerName\": ",
+              "raw": "{ \"owner_name\": ",
               "options": {
                 "raw": {
                   "language": "json"
@@ -389,7 +389,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Trần Thị Bích Ngọc\",\n  \"nationalId\": \"{{nationalId}}\",\n  \"phone\": \"{{phone}}\"\n}",
+              "raw": "{\n  \"full_name\": \"Trần Thị Bích Ngọc\",\n  \"national_id\": \"{{nationalId}}\",\n  \"phone\": \"{{phone}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -586,7 +586,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nationalId\": \"{{nationalId}}\"\n}",
+              "raw": "{\n  \"national_id\": \"{{nationalId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -633,7 +633,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Người Khác\",\n  \"nationalId\": \"{{nationalId}}\",\n  \"phone\": \"0911111111\"\n}",
+              "raw": "{\n  \"full_name\": \"Người Khác\",\n  \"national_id\": \"{{nationalId}}\",\n  \"phone\": \"0911111111\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -682,7 +682,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"\",\n  \"nationalId\": \"07912345678\",\n  \"phone\": \"901234567\"\n}",
+              "raw": "{\n  \"full_name\": \"\",\n  \"national_id\": \"07912345678\",\n  \"phone\": \"901234567\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -699,7 +699,7 @@
                   "pm.test(\"400 Bad Request\", () => pm.response.to.have.status(400));",
                   "pm.test(\"Báo đủ cả 3 trường sai\", () => {",
                   "    const e = pm.response.json().errors;",
-                  "    pm.expect(e).to.have.keys(\"fullName\", \"nationalId\", \"phone\");",
+                  "    pm.expect(e).to.have.keys(\"full_name\", \"national_id\", \"phone\");",
                   "});"
                 ]
               }
@@ -751,7 +751,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cifNo\": \"{{cifNo}}\",\n  \"status\": \"LOCKED\"\n}",
+              "raw": "{\n  \"cif_no\": \"{{cifNo}}\",\n  \"status\": \"LOCKED\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -797,7 +797,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"cifNo\": \"{{cifNo}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "raw": "{\n  \"cif_no\": \"{{cifNo}}\",\n  \"status\": \"ACTIVE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -860,7 +860,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ownerName\": \"Spam {{$randomInt}}\"\n}",
+              "raw": "{\n  \"owner_name\": \"Spam {{$randomInt}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

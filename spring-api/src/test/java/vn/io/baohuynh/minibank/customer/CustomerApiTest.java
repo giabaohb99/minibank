@@ -63,9 +63,19 @@ class CustomerApiTest extends IntegrationTest {
     void invalidFieldsAre400WithEveryFieldError() throws Exception {
         register("", "07912345678", "901234567")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.fullName").exists())
-                .andExpect(jsonPath("$.errors.nationalId").value("CCCD phải đúng 12 chữ số"))
+                .andExpect(jsonPath("$.errors.full_name").exists())
+                .andExpect(jsonPath("$.errors.national_id").value("CCCD phải đúng 12 chữ số"))
                 .andExpect(jsonPath("$.errors.phone").exists());
+    }
+
+    @Test
+    void camelCaseBodyIsNotAccepted() throws Exception {
+        // API chỉ nhận snake_case. Gửi kiểu cũ thì các field bị bỏ qua, nên bị báo thiếu.
+        mvc.perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"fullName": "Kiểu Cũ", "nationalId": "%s", "phone": "0900000001"}""".formatted(randomNationalId())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.full_name").exists())
+                .andExpect(jsonPath("$.errors.national_id").exists());
     }
 
     @Test
@@ -177,7 +187,7 @@ class CustomerApiTest extends IntegrationTest {
         mvc.perform(get("/api/v1/customers").param("q", phone))
                 .andExpect(jsonPath("$.content[*].cif_no", hasItem(cifNo)));
         mvc.perform(get("/api/v1/customers").param("q", cifNo))
-                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.total_elements").value(1))
                 .andExpect(jsonPath("$.content[0].cif_no").value(cifNo));
     }
 
@@ -187,7 +197,7 @@ class CustomerApiTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/customers").param("q", "%"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.totalElements").value(0));   // không ai tên bắt đầu bằng "%"
+                .andExpect(jsonPath("$.total_elements").value(0));   // không ai tên bắt đầu bằng "%"
     }
 
     @Test
@@ -202,12 +212,12 @@ class CustomerApiTest extends IntegrationTest {
 
     private ResultActions register(String fullName, String nationalId, String phone) throws Exception {
         return mvc.perform(post("/api/v1/customers").contentType(MediaType.APPLICATION_JSON).content("""
-                {"fullName": "%s", "nationalId": "%s", "phone": "%s"}""".formatted(fullName, nationalId, phone)));
+                {"full_name": "%s", "national_id": "%s", "phone": "%s"}""".formatted(fullName, nationalId, phone)));
     }
 
     private ResultActions lookup(String nationalId) throws Exception {
         return mvc.perform(post("/api/v1/customers/lookup").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"nationalId\": \"" + nationalId + "\"}"));
+                .content("{\"national_id\": \"" + nationalId + "\"}"));
     }
 
     private static String cifOf(ResultActions created) throws Exception {
