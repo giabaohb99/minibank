@@ -138,7 +138,7 @@ Theo dõi một lần khóa hồ sơ từ lúc nhận mã CIF đến lúc hiển
 | Truy vấn MySQL | Dùng lại `CustomerService.get(cifNo)` và `findByCifNo(cifNo)`. Với truy vấn tự viết, truyền giá trị bằng tham số. Nếu cho chọn cột sắp xếp, ánh xạ từ danh sách cột cho phép. |
 | Lỗi SQL | Chỉ chuyển lỗi ràng buộc đã nhận diện sang lỗi nghiệp vụ, ví dụ CCCD trùng trả 409. Lỗi DB bất ngờ trả 500 với thông báo chung. Dùng `X-Request-Id` để tra log. Giữ SQL, tên bảng, thông tin kết nối và stack trace bên ngoài phản hồi JSON lẫn trang HTML. |
 | Giao diện HTML sau này | Xem họ tên, mã CIF và cả `detail` trả từ API là dữ liệu do người dùng có thể tác động. Dùng `textContent` cho nội dung văn bản hoặc cơ chế escape của template. Tránh gán trực tiếp vào `innerHTML`. |
-| Quyền và dữ liệu | Chỉ nhận mã CIF từ URL. Entity quyết định trạng thái mới, service cấp giờ từ `Clock`. Trả `CustomerResponse` để che CCCD. Khi làm F6, giới hạn thao tác cho TELLER và kiểm quyền với hồ sơ được chọn. |
+| Quyền và dữ liệu | Nhận mã CIF và trạng thái đích trong body. Kiểm quyền ở máy chủ theo mã CIF. Entity quyết định trạng thái mới, service cấp giờ từ `Clock`. Trả `CustomerResponse` để che CCCD. Khi làm F6, giới hạn thao tác cho TELLER và kiểm quyền với hồ sơ được chọn. |
 
 **Cách tự kiểm**
 

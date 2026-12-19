@@ -126,7 +126,7 @@ Người chặn đúng duy nhất là **unique index** `uk_customers_national_id
 
 ### C2. Bài tập anh tự làm
 
-Test đã viết sẵn trong `src/test/java/.../customer/CustomerExerciseTest.java`. Làm từng bài một:
+Test đã viết sẵn trong `src/test/java/.../customer/CustomerExerciseTest.java`. Với F1.2, làm theo thứ tự:
 1. Xóa dòng `@Disabled` của bài đó.
 2. Chạy test, thấy đỏ.
 3. Viết code cho tới khi xanh.
@@ -137,30 +137,15 @@ Chạy riêng các test bài tập:
 cd D:\giabao\minibank\spring-api; .\mvnw.cmd test "-Dtest=CustomerExerciseTest"
 ```
 
-#### Bài F1.1: Khóa và mở khóa hồ sơ (3 test)
+#### Bài F1.1. Khóa và mở khóa hồ sơ
 
-Mở `CustomerExerciseTest` và bật từng test theo thứ tự dưới đây. Sau mỗi lần bật, chạy lệnh ở mục C2.
+Gửi `POST /api/v1/customers/status` với body `{"cifNo":"10000001","status":"LOCKED"}` để khóa. Gửi cùng API với `status: "ACTIVE"` để mở khóa.
 
-1. `lockThenUnlockCustomer` kiểm chuyển trạng thái và gọi GET để đọc lại dữ liệu từ MySQL.
-2. `lockingTwiceIs409AndUnlockingActiveIs409` kiểm mã HTTP và nội dung `detail` khi thao tác lặp.
-3. `lockingUnknownCustomerIs404` kiểm xử lý mã CIF chưa tồn tại.
+- API trả 200 kèm hồ sơ. `time_updated` lấy từ đồng hồ máy chủ.
+- Body sai trả 400, CIF chưa tồn tại trả 404 và gửi lại trạng thái hiện tại trả 409.
+- `ChangeCustomerStatusRequest` kiểm dữ liệu. `CustomerService.changeStatus` mở transaction ghi. `Customer.changeStatus` kiểm trạng thái và cập nhật thời gian. Hibernate lưu khi commit.
 
-Khi thử trên Postman, gửi POST khóa, GET xem lại, POST khóa lần nữa, rồi POST mở khóa. Kiểm tra `time_created` giữ nguyên. Đợi qua một giây giữa hai lần đổi trạng thái để thấy `time_updated` thay đổi vì JSON chỉ hiển thị đến giây. Xem thêm [ghi chú SQL và HTML ở mục 4.12](../../thiet-ke/07-bao-mat.md).
-
-**Đề:**
-- `POST /api/v1/customers/{cifNo}/lock`: hồ sơ ACTIVE thì chuyển sang LOCKED, trả 200 kèm hồ sơ.
-- `POST /api/v1/customers/{cifNo}/unlock`: hồ sơ LOCKED thì chuyển về ACTIVE.
-- Khóa hồ sơ đang khóa, hoặc mở khóa hồ sơ đang mở, thì trả **409**, `detail` đúng nguyên văn:
-  - `Khách hàng 10000001 đang ở trạng thái LOCKED, không thể khóa`
-  - `Khách hàng 10000001 đang ở trạng thái ACTIVE, không thể mở khóa`
-- Mã CIF không tồn tại thì trả 404.
-
-**Gợi ý từng bước:**
-1. Tạo `customer/domain/InvalidCustomerStateException` kế thừa lớp gốc nào để ra 409? Constructor nhận `(cifNo, status, action)` và tự ghép câu thông báo.
-2. Trong `Customer`, thêm `lock(Instant now)` và `unlock(Instant now)`. Mỗi hàm **kiểm trạng thái hiện tại trước**, sai thì ném exception ở bước 1, đúng thì đổi `status` và `updatedAt`. Xem ví dụ `approve` ở [quy ước 01, mục 6](../../quy-uoc/01-dat-ten-trong-code.md#6-enum-và-trạng-thái).
-3. Trong `CustomerService`, thêm `lock(cifNo)` và `unlock(cifNo)` có `@Transactional` (không `readOnly`). Tìm khách bằng `get(cifNo)`, gọi hàm của entity, trả về entity. **Không cần gọi `save`**. Vì sao? (câu D3)
-4. Trong `CustomerController`, thêm 2 `@PostMapping`.
-5. Viết thêm test Java thuần trong `CustomerTest`: khóa 2 lần thì ném lỗi, `updatedAt` đổi sau khi khóa.
+Chạy `CustomerExerciseTest` để kiểm dữ liệu lưu xuống MySQL. Hai request Postman dùng cùng endpoint với hai body khác nhau. Xem thêm [ghi chú SQL và HTML](../../thiet-ke/07-bao-mat.md).
 
 #### Bài F1.2: Đổi số điện thoại (3 test, làm sau F1.1)
 

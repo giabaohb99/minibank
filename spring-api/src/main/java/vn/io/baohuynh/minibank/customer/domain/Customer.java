@@ -91,6 +91,20 @@ public class Customer {
         this.cifNo = String.valueOf(CIF_BASE + id);
     }
 
+    public void changeStatus(CustomerStatus target, Instant now) {
+        Objects.requireNonNull(target, "target");
+        Objects.requireNonNull(now, "now");
+        if (status == target) {
+            String action = switch (target) {
+                case ACTIVE -> "mở khóa";
+                case LOCKED -> "khóa";
+            };
+            throw new InvalidCustomerStateException(cifNo, status, action);
+        }
+        status = target;
+        updatedAt = now;
+    }
+
     /** "  nguyễn   văn  an " thành "nguyễn văn an": bỏ khoảng trắng thừa để tìm theo tên không trượt. */
     static String normalizeName(String name) {
         return requireText(name, "fullName").replaceAll("\\s+", " ");

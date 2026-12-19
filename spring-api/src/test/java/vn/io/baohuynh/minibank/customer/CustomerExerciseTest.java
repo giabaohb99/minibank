@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import vn.io.baohuynh.minibank.support.IntegrationTest;
@@ -27,45 +28,61 @@ class CustomerExerciseTest extends IntegrationTest {
     @Autowired
     MockMvc mvc;
 
+    @Autowired
+    JdbcTemplate jdbc;
+
     // ===== Bài F1.1: khóa và mở khóa hồ sơ =====
 
-    @Disabled("Bài F1.1: xóa dòng này khi bắt đầu làm")
     @Test
     void lockThenUnlockCustomer() throws Exception {
         String cifNo = newCustomer();
+        long initialTime = 1_797_437_233_048_612L;
+        jdbc.update("UPDATE customers SET created_at_epoch_us = ?, updated_at_epoch_us = ? WHERE cif_no = ?",
+                initialTime, initialTime, cifNo);
 
-        mvc.perform(post("/api/v1/customers/{cifNo}/lock", cifNo))
+        changeStatus(cifNo, "LOCKED")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("LOCKED"));
+                .andExpect(jsonPath("$.status").value("LOCKED"))
+                .andExpect(jsonPath("$.time_created").value("16/12/2026 23:07:13"));
         mvc.perform(get("/api/v1/customers/{cifNo}", cifNo))
                 .andExpect(jsonPath("$.status").value("LOCKED"));          // đã lưu xuống DB thật
 
-        mvc.perform(post("/api/v1/customers/{cifNo}/unlock", cifNo))
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "SELECT updated_at_epoch_us FROM customers WHERE cif_no = ?", Long.class, cifNo))
+                .isNotEqualTo(initialTime);
+
+        changeStatus(cifNo, "ACTIVE")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
-    @Disabled("Bài F1.1: xóa dòng này khi bắt đầu làm")
     @Test
     void lockingTwiceIs409AndUnlockingActiveIs409() throws Exception {
         String cifNo = newCustomer();
-        mvc.perform(post("/api/v1/customers/{cifNo}/lock", cifNo)).andExpect(status().isOk());
+        changeStatus(cifNo, "LOCKED").andExpect(status().isOk());
 
-        mvc.perform(post("/api/v1/customers/{cifNo}/lock", cifNo))
+        changeStatus(cifNo, "LOCKED")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Khách hàng " + cifNo + " đang ở trạng thái LOCKED, không thể khóa"));
 
-        mvc.perform(post("/api/v1/customers/{cifNo}/unlock", cifNo)).andExpect(status().isOk());
-        mvc.perform(post("/api/v1/customers/{cifNo}/unlock", cifNo))
+        changeStatus(cifNo, "ACTIVE").andExpect(status().isOk());
+        changeStatus(cifNo, "ACTIVE")
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.detail").value("Khách hàng " + cifNo + " đang ở trạng thái ACTIVE, không thể mở khóa"));
     }
 
-    @Disabled("Bài F1.1: xóa dòng này khi bắt đầu làm")
     @Test
     void lockingUnknownCustomerIs404() throws Exception {
-        mvc.perform(post("/api/v1/customers/99999999/lock"))
+        changeStatus("99999999", "LOCKED")
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void rejectsInvalidStatusBody() throws Exception {
+        changeStatus("123", "SUSPENDED")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.cifNo").exists())
+                .andExpect(jsonPath("$.errors.status").exists());
     }
 
     // ===== Bài F1.2: đổi số điện thoại =====
@@ -102,11 +119,18 @@ class CustomerExerciseTest extends IntegrationTest {
     void lockedCustomerCannotChangePhone() throws Exception {
         // Làm sau F1.1. Hồ sơ đang khóa thì không cho sửa: 409.
         String cifNo = newCustomer();
-        mvc.perform(post("/api/v1/customers/{cifNo}/lock", cifNo)).andExpect(status().isOk());
+        changeStatus(cifNo, "LOCKED").andExpect(status().isOk());
 
         mvc.perform(patch("/api/v1/customers/{cifNo}", cifNo).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"phone\": \"0987654321\"}"))
                 .andExpect(status().isConflict());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions changeStatus(String cifNo, String status)
+            throws Exception {
+        return mvc.perform(post("/api/v1/customers/status").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"cifNo": "%s", "status": "%s"}""".formatted(cifNo, status)));
     }
 
     private String newCustomer() throws Exception {
@@ -115,6 +139,6 @@ class CustomerExerciseTest extends IntegrationTest {
                         .formatted(CustomerApiTest.randomNationalId())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.cifNo");
+        return JsonPath.read(body, "$.cif_no");
     }
 }

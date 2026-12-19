@@ -50,9 +50,10 @@ class CustomerApiTest extends IntegrationTest {
         register("  Nguyễn   Văn An ", nationalId, "0901234567")
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", matchesPattern("/api/v1/customers/\\d{8}")))
-                .andExpect(jsonPath("$.cifNo").value(matchesPattern("\\d{8}")))
-                .andExpect(jsonPath("$.fullName").value("Nguyễn Văn An"))
-                .andExpect(jsonPath("$.nationalId").value(nationalId.substring(0, 4) + "******" + nationalId.substring(10)))
+                .andExpect(jsonPath("$.cif_no").value(matchesPattern("\\d{8}")))
+                .andExpect(jsonPath("$.full_name").value("Nguyễn Văn An"))
+                .andExpect(jsonPath("$.fullName").doesNotExist())
+                .andExpect(jsonPath("$.national_id").value(nationalId.substring(0, 4) + "******" + nationalId.substring(10)))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andExpect(jsonPath("$.id").doesNotExist())          // không lộ id nội bộ
                 .andExpect(jsonPath("$.version").doesNotExist());
@@ -137,7 +138,7 @@ class CustomerApiTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/customers/{cifNo}", cifNo))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.fullName").value("Phạm Thị Dung"));
+                .andExpect(jsonPath("$.full_name").value("Phạm Thị Dung"));
         mvc.perform(get("/api/v1/customers/99999999"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.title").value("Không tìm thấy"));
@@ -150,7 +151,7 @@ class CustomerApiTest extends IntegrationTest {
 
         lookup(nationalId)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.cifNo").value(cifNo));
+                .andExpect(jsonPath("$.cif_no").value(cifNo));
         lookup(randomNationalId())
                 .andExpect(status().isNotFound());
         lookup("123")
@@ -165,7 +166,7 @@ class CustomerApiTest extends IntegrationTest {
 
         mvc.perform(get("/api/v1/customers").param("q", "tran thi bich"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[*].cifNo", hasItem(cifNo)));
+                .andExpect(jsonPath("$.content[*].cif_no", hasItem(cifNo)));
     }
 
     @Test
@@ -174,10 +175,10 @@ class CustomerApiTest extends IntegrationTest {
         String cifNo = cifOf(register("Đỗ Văn Giang", randomNationalId(), phone));
 
         mvc.perform(get("/api/v1/customers").param("q", phone))
-                .andExpect(jsonPath("$.content[*].cifNo", hasItem(cifNo)));
+                .andExpect(jsonPath("$.content[*].cif_no", hasItem(cifNo)));
         mvc.perform(get("/api/v1/customers").param("q", cifNo))
                 .andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.content[0].cifNo").value(cifNo));
+                .andExpect(jsonPath("$.content[0].cif_no").value(cifNo));
     }
 
     @Test
@@ -211,7 +212,7 @@ class CustomerApiTest extends IntegrationTest {
 
     private static String cifOf(ResultActions created) throws Exception {
         return JsonPath.read(created.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(),
-                "$.cifNo");
+                "$.cif_no");
     }
 
     /** 079 (mã TP.HCM) + 9 số ngẫu nhiên. Trùng giữa các test gần như không thể. */

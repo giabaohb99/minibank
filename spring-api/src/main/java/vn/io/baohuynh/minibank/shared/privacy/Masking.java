@@ -9,7 +9,10 @@ public final class Masking {
     private Masking() {
     }
 
-    /** CCCD 12 số: giữ 4 số đầu (mã tỉnh + giới tính) và 2 số cuối. 079123456734 thành 0791******34. */
+    /**
+     * CCCD 12 số: giữ 4 số đầu (mã tỉnh + giới tính) và 2 số cuối. 079123456734
+     * thành 0791******34.
+     */
     public static String nationalId(String value) {
         return keepEnds(value, 4, 2);
     }
@@ -21,7 +24,7 @@ public final class Masking {
 
     private static String keepEnds(String value, int head, int tail) {
         if (value == null || value.length() <= head + tail) {
-            return "***";                     // quá ngắn thì che hết, không đoán
+            return "***"; // quá ngắn thì che hết, không đoán
         }
         return value.substring(0, head) + "*".repeat(value.length() - head - tail)
                 + value.substring(value.length() - tail);

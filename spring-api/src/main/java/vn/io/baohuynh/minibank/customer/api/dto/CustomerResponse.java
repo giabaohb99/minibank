@@ -11,7 +11,10 @@ import vn.io.baohuynh.minibank.shared.web.ApiTime;
  * màn hình, log của client, ảnh chụp màn hình đều không giữ được số đầy đủ.
  * Không trả id nội bộ, version.
  */
-public record CustomerResponse(String cifNo, String fullName, String nationalId, String phone,
+public record CustomerResponse(@JsonProperty("cif_no") String cifNo,
+                               @JsonProperty("full_name") String fullName,
+                               @JsonProperty("national_id") String nationalId,
+                               String phone,
                                CustomerStatus status,
                                @JsonProperty(ApiTime.CREATED_AT) String createdAt,
                                @JsonProperty(ApiTime.UPDATED_AT) String updatedAt) {

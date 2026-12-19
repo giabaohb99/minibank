@@ -421,12 +421,13 @@
                   "});",
                   "const b = pm.response.json();",
                   "pm.test(\"Mã CIF 8 chữ số, trạng thái ACTIVE\", () => {",
-                  "    pm.expect(b.cifNo).to.match(/^\\d{8}$/);",
+                  "    pm.expect(b.cif_no).to.match(/^\\d{8}$/);",
+                  "    pm.expect(b.full_name).to.eql('Trần Thị Bích Ngọc');",
                   "    pm.expect(b.status).to.eql(\"ACTIVE\");",
                   "});",
                   "pm.test(\"CCCD bị che\", () => {",
                   "    const nid = pm.collectionVariables.get(\"nationalId\");",
-                  "    pm.expect(b.nationalId).to.eql(nid.slice(0, 4) + \"******\" + nid.slice(10));",
+                  "    pm.expect(b.national_id).to.eql(nid.slice(0, 4) + \"******\" + nid.slice(10));",
                   "});",
                   "pm.test(\"Không lộ id nội bộ\", () => pm.expect(b).to.not.have.property(\"id\"));",
                   "pm.test('Thời gian tạo và cập nhật hồ sơ mới', () => {",
@@ -435,7 +436,7 @@
                   "    pm.expect(b).not.to.have.property('createdAt');",
                   "    pm.expect(b).not.to.have.property('updatedAt');",
                   "});",
-                  "pm.collectionVariables.set(\"cifNo\", b.cifNo);"
+                  "pm.collectionVariables.set(\"cifNo\", b.cif_no);"
                 ]
               }
             }
@@ -467,7 +468,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Đúng khách vừa tạo\", () => pm.expect(pm.response.json().cifNo).to.eql(pm.collectionVariables.get(\"cifNo\")));"
+                  "pm.test(\"Đúng khách vừa tạo\", () => pm.expect(pm.response.json().cif_no).to.eql(pm.collectionVariables.get(\"cifNo\")));"
                 ]
               }
             }
@@ -513,7 +514,7 @@
                 "exec": [
                   "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Gõ không dấu vẫn ra khách có dấu\", () => {",
-                  "    const cifs = pm.response.json().content.map(c => c.cifNo);",
+                  "    const cifs = pm.response.json().content.map(c => c.cif_no);",
                   "    pm.expect(cifs).to.include(pm.collectionVariables.get(\"cifNo\"));",
                   "});"
                 ]
@@ -552,7 +553,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Tìm ra khách theo SĐT\", () => {",
-                  "    const cifs = pm.response.json().content.map(c => c.cifNo);",
+                  "    const cifs = pm.response.json().content.map(c => c.cif_no);",
                   "    pm.expect(cifs).to.include(pm.collectionVariables.get(\"cifNo\"));",
                   "});"
                 ]
@@ -601,7 +602,7 @@
                 "exec": [
                   "pm.test(\"200 OK, đúng khách\", () => {",
                   "    pm.response.to.have.status(200);",
-                  "    pm.expect(pm.response.json().cifNo).to.eql(pm.collectionVariables.get(\"cifNo\"));",
+                  "    pm.expect(pm.response.json().cif_no).to.eql(pm.collectionVariables.get(\"cifNo\"));",
                   "});"
                 ]
               }
@@ -732,6 +733,98 @@
                 "exec": [
                   "pm.test(\"404 Not Found\", () => pm.response.to.have.status(404));",
                   "pm.test(\"Lỗi trả dạng ProblemDetail\", () => pm.expect(pm.response.json().status).to.eql(pm.response.code));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "9. Khóa khách hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cifNo\": \"{{cifNo}}\",\n  \"status\": \"LOCKED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status\", () => pm.expect(pm.response.json().status).to.eql(\"LOCKED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Mở khóa khách hàng",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cifNo\": \"{{cifNo}}\",\n  \"status\": \"ACTIVE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/customers/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "customers",
+                "status"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status\", () => pm.expect(pm.response.json().status).to.eql(\"ACTIVE\"));"
                 ]
               }
             }

@@ -29,7 +29,7 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 
 - [x] Khung `spring-api/`: cấu trúc module, filter mã request, rate limit, xử lý lỗi, 21 test
 - [x] F0: Hạ tầng MySQL + Redis (Docker Compose, Testcontainers, rate limit Redis, Postman)
-- [ ] F1: Khách hàng (CIF), kèm Bài 4 ([bài giảng](giao-an/gd2/f1-khach-hang.md)). Mẫu xong; còn bài tập F1.1, F1.2
+- [ ] F1: Khách hàng (CIF), kèm Bài 4 ([bài giảng](giao-an/gd2/f1-khach-hang.md)). F1.1 xong, còn bài tập F1.2
 - [ ] F2: Tài khoản, kèm Bài 3
 - [ ] F3: Sổ cái + nạp/rút tại quầy, kèm Bài 6
 - [ ] F4: Chuyển tiền nội bộ, kèm Bài 7
@@ -50,3 +50,4 @@ Không đặt hạn thời gian. Qua checkpoint của giai đoạn nào thì san
 | 16/12/2026 | Xong F0: MySQL 8.4 + Redis 7.4 bằng Docker, rate limit Redis dùng chung (ADR-0006), 26 test trên DB thật. Viết bộ tài liệu thiết kế (8 file), quy ước (5 file), lộ trình kỹ thuật. |
 | 16/12/2026 | F1 mẫu: module customer (tạo, xem, tìm không dấu, tra CCCD), chống trùng bằng unique index (test 10 request đồng thời), che CCCD cả response lẫn log. 43 test xanh, 6 test bài tập chờ làm. |
 | 16/12/2026 | API chạy trong Compose với Watch. Thêm kiểm Bearer JWT tùy chọn, chuẩn hóa lỗi HTTP, dùng chung validation và thời gian. V3–V4 lưu micro giây vào BIGINT. Còn F1.1 và F1.2 để tự làm. |
+| 16/12/2026 | F1.1 dùng một API với CIF và trạng thái đích trong body. |
